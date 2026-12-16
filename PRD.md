@@ -59,6 +59,8 @@ Research, however, is split up by discipline. Each field has its own journals, d
 | **Practising engineer** | Find proven, well-cited methods from adjacent disciplines before building something from scratch. |
 | **Healthcare professional** | Discover engineering solutions (sensors, devices, materials) relevant to a clinical problem and see how established they are. |
 | **Academic researcher** | Spot research gaps, track how a topic's citations are growing, and avoid duplicating work done elsewhere. |
+| **PhD candidate** | Build a thorough, well-cited literature review across fields, confirm their research question is new, find the most influential papers to build on, and keep sources organised with notes and correct citations. |
+| **Research scientist** | Track the state of the art and fast-growing work in and beyond their field, find methods from other disciplines to apply in their lab or R&D team, and judge evidence quality through metrics and human and AI reviews. |
 
 ## 5. User stories
 
