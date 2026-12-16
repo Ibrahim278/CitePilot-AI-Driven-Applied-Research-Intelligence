@@ -1,6 +1,6 @@
-# Product Requirements Document: QuillVerge
+# Product Requirements Document: QuillVerge AI
 
-**AI-Driven Applied Research Intelligence**
+**Applied Research Intelligence**
 
 | | |
 |---|---|

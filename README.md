@@ -1,4 +1,4 @@
-# QuillVerge: AI-driven applied research intelligence
+# QuillVerge AI: Applied Research Intelligence
 
 > **Where research fields converge.** One research assistant that breaks down the walls between engineering and health disciplines.
 
