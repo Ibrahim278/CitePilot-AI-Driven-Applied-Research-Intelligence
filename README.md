@@ -16,52 +16,84 @@ Many important breakthroughs happen where fields meet: biomedical devices (Healt
 
 ## Proposed solution
 
-QuillVerge is an AI-powered research assistant that works across **Mechanical, Civil, Electrical and Health Care**. You ask a research question in plain language. QuillVerge searches several sources at once (such as IEEE Xplore, PubMed, arXiv and Semantic Scholar), finds relevant studies from different disciplines, and explains them in a common language.
+QuillVerge is an AI-powered, **multi-page research web app** that works across **Mechanical, Civil, Electrical and Health Care**. You ask a research question in plain language. QuillVerge searches several sources at once (such as IEEE Xplore, PubMed, arXiv, Semantic Scholar and OpenAlex), finds relevant studies from different disciplines, explains them in a common language, and shows how much impact each paper has had through citation metrics, reviews, graphs and visuals.
 
 ### Key features
+
+**Search and understanding**
 
 - **Cross-domain search**: finds related work across fields even when they use different terms for the same idea.
 - **Terminology translation**: explains technical terms from one field so researchers from another field can understand them.
 - **Automatic summaries**: gives each paper's objective, method, results and limitations.
 - **Interdisciplinary insight discovery**: shows how methods or results from one field could solve problems in another, and points out unexplored research gaps.
 - **Source-backed answers**: uses Retrieval-Augmented Generation (RAG), so every answer cites real sources.
-- **Citation generation**: exports references in IEEE, APA, Vancouver and other formats.
+- **Research assistant chat**: ask follow-up questions about a set of papers and get cited answers.
+
+**Paper metrics and analytics**
+
+- **Citation metrics**: total citations, influential citations, references, and citations per year for every paper.
+- **Citation trend graphs**: line and bar charts of how many times each paper has been cited, year by year.
+- **Field-normalised impact**: compares a paper's citations with others from the same field and year, where the data source provides it.
+- **Interdisciplinary reach**: shows which disciplines cite a paper, so you can see how far an idea has travelled beyond its home field.
+- **Reviews and ratings**: star ratings and written reviews from QuillVerge users, public peer reviews where available (for example from OpenReview), and an AI-generated critical review of strengths and weaknesses.
+- **Topic analytics dashboard**: publications per year by discipline, most-cited papers, top authors and venues, and open-access share for any search.
+- **Paper comparison**: put two to four papers side by side with their metrics and citation trends.
+- **Citation network map**: an interactive graph of how papers and disciplines cite each other.
+
+**Organise and export**
+
+- **Library and collections**: save papers into collections and add your own notes.
+- **Citation generation**: exports references in IEEE, APA, Vancouver, BibTeX and other formats, one at a time or for a whole collection.
+- **Chart export**: download any chart as an image for slides or reports.
+
+### App pages
+
+| Page | What it shows |
+|---|---|
+| **Home / Search** | Question box, discipline filters (Mechanical, Civil, Electrical, Health Care), example questions and recent searches. |
+| **Results** | Papers grouped by discipline, each card with a short summary, year, venue and citation count. Sort by relevance, citations or year, and filter by year range, open access or minimum citations. |
+| **Paper details** | Full AI summary, key metrics, citations-per-year chart, who cites it by discipline, reviews and ratings, AI critical review, term explanations, related papers and citation export. |
+| **Insights** | Cross-field connections, transferable methods and unexplored research gaps for the current topic. |
+| **Analytics dashboard** | Topic-level graphs: publications over time per discipline, top-cited papers, citation growth, top authors and venues, open-access share. |
+| **Citation network** | Interactive map of papers (sized by citations, coloured by discipline) and the links between them. |
+| **Compare** | Two to four papers side by side: metrics table, overlaid citation trends and AI-written differences. |
+| **Research assistant** | Chat that answers questions using only the papers in your results or library, with inline citations. |
+| **Library** | Saved collections, personal notes, bulk citation export. |
+| **About** | How QuillVerge works, data sources and how metrics are calculated. |
 
 ### Who it is for
 
-Students, engineers, healthcare professionals and researchers who want to find new ideas, avoid duplicate work and speed up innovation across fields.
+Students, engineers, healthcare professionals and researchers who want to find new ideas, judge which papers matter most, avoid duplicate work and speed up innovation across fields.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     Q([Plain-language question]) --> P[LLM query planner<br/>expands terms per field]
-    P --> S[Parallel search<br/>arXiv · Semantic Scholar · PubMed · IEEE]
+    P --> S[Parallel search<br/>arXiv · Semantic Scholar · PubMed · IEEE · OpenAlex]
     S --> V[(Vector DB<br/>semantic matching)]
+    S --> M[Metrics service<br/>citations · trends · reviews]
     V --> L[LLM + RAG<br/>summaries · term translation · insights]
-    L --> UI[Web UI<br/>results by discipline + citations]
+    L --> UI[Multi-page React app<br/>results · charts · network · library]
+    M --> UI
 ```
 
 ## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Languages | **Python 3.10+** (backend), **JavaScript/TypeScript** (frontend) |
+| Languages | **Python 3.10+** (backend), **TypeScript** (frontend) |
 | AI model | **Large Language Model** via API (provider kept swappable) |
 | Retrieval | **Vector database** (ChromaDB to start) with text embeddings for semantic search across fields |
-| Frontend | **React** (with Vite) web UI |
+| Frontend | **React** (with Vite), React Router for pages, Tailwind CSS for styling |
+| Charts and visuals | Recharts for line and bar charts, a force-directed graph library (such as react-force-graph or Cytoscape.js) for the citation network |
 | Backend | **FastAPI** REST API |
-| Data sources | arXiv, Semantic Scholar, PubMed, IEEE Xplore APIs |
+| App database | SQLite (via SQLAlchemy) for the library, notes, reviews and cached metrics |
+| Data sources | arXiv, Semantic Scholar, PubMed, IEEE Xplore, OpenAlex (citation counts by year), OpenReview (public peer reviews) |
 
 ### Frontend
 
-A **React** single-page app (built with Vite) that users open in the browser. It talks to the backend over HTTP/JSON. It provides:
-
-- A question box for plain-language research questions
-- Results grouped by discipline (Mechanical, Civil, Electrical, Health Care), shown as paper cards with summaries
-- An insights panel for cross-field connections and research gaps
-- Click-to-explain for unfamiliar terms
-- Citation export (IEEE, APA, Vancouver)
+A **React** multi-page app (built with Vite, routed with React Router) that users open in the browser. It talks to the backend over HTTP/JSON and covers every page in the [App pages](#app-pages) table above. Charts are interactive (hover for exact numbers, click a bar or node to open that paper) and can be downloaded as images.
 
 We chose React for a polished, responsive interface that we can keep growing after the hackathon. Keeping it separate from the Python backend means the UI and the AI logic can be built in parallel.
 
@@ -72,15 +104,24 @@ A **FastAPI** service, also in Python, that does all the heavy lifting. The fron
 | Endpoint (planned) | Purpose |
 |---|---|
 | `POST /search` | Take a question, expand terms per discipline, search all sources in parallel, and return ranked papers tagged by field |
-| `POST /answer` | Return a source-backed RAG answer with inline citations |
-| `POST /summarize` | Summarise a paper into objective, method, results and limitations |
+| `POST /answer` | Return a source-backed RAG answer with inline citations (research assistant chat) |
+| `GET /papers/{id}` | Paper details and AI summary (objective, method, results, limitations) |
+| `GET /papers/{id}/metrics` | Citation count, influential citations, references, citations per year, field-normalised impact |
+| `GET /papers/{id}/citing` | Papers that cite this one, with their disciplines (for interdisciplinary reach) |
+| `GET /papers/{id}/reviews` | User reviews and ratings plus public peer reviews where available |
+| `POST /papers/{id}/reviews` | Add a star rating and written review |
+| `POST /papers/{id}/ai-review` | AI-generated critical review of strengths, weaknesses and limitations |
 | `POST /translate-term` | Explain a term from one field in the language of another |
 | `POST /insights` | Suggest cross-field methods and unexplored research gaps |
-| `POST /citations` | Format selected papers as IEEE, APA or Vancouver |
+| `POST /analytics` | Topic-level statistics for the dashboard |
+| `POST /network` | Nodes and links for the citation network map |
+| `POST /compare` | Side-by-side metrics and differences for two to four papers |
+| `GET/POST /library` | Saved collections and notes |
+| `POST /citations` | Format selected papers as IEEE, APA, Vancouver or BibTeX |
 
-Inside the backend: source connectors (arXiv, Semantic Scholar, PubMed, IEEE), an embedding and vector DB layer (ChromaDB), the LLM agent that plans queries and reasons over results, and the citation formatter.
+Inside the backend: source connectors, a metrics service that merges and caches citation data, an embedding and vector DB layer (ChromaDB), the LLM agent that plans queries and reasons over results, the review store, and the citation formatter.
 
-The exact choices are tracked in the [PRD](PRD.md#9-tech-stack) and may change as we build.
+The exact choices are tracked in the [PRD](PRD.md#10-tech-stack) and may change as we build.
 
 ## Built with Claude Code
 
@@ -94,8 +135,9 @@ We will measure QuillVerge on:
 - **Summary accuracy**: do summaries match the source papers?
 - **Cross-field connections**: how well does it link work between disciplines?
 - **Research time saved**: how much faster is it than searching manually?
+- **Metric accuracy**: do citation counts and trends match the original data sources?
 
-Targets are in the [PRD](PRD.md#10-evaluation-and-success-metrics).
+Targets are in the [PRD](PRD.md#11-evaluation-and-success-metrics).
 
 ## Getting started
 
@@ -130,6 +172,7 @@ Planned environment variables:
 ```env
 LLM_API_KEY=your_llm_api_key
 SEMANTIC_SCHOLAR_API_KEY=optional
+OPENALEX_EMAIL=optional  # joins OpenAlex's faster "polite pool"
 IEEE_XPLORE_API_KEY=optional
 NCBI_API_KEY=optional   # PubMed
 ```
@@ -138,22 +181,29 @@ NCBI_API_KEY=optional   # PubMed
 
 ```text
 QuillVerge/
-├── frontend/              # React + Vite web UI (calls the backend API)
+├── frontend/                  # React + Vite multi-page app (calls the backend API)
 │   ├── src/
-│   │   ├── components/    # Search box, paper cards, insights panel, citation export
-│   │   ├── api.ts         # Client for the backend endpoints
-│   │   └── App.tsx
+│   │   ├── pages/             # Search, Results, PaperDetails, Insights, Analytics,
+│   │   │                      # Network, Compare, Assistant, Library, About
+│   │   ├── components/        # Paper cards, metric tiles, review widgets, filters
+│   │   ├── charts/            # Citation trend, discipline breakdown, network graph
+│   │   ├── api.ts             # Client for the backend endpoints
+│   │   └── App.tsx            # Routes and layout
 │   └── package.json
 ├── backend/
-│   ├── main.py            # FastAPI app and endpoints
-│   ├── agent.py           # Query planner and reasoning loop
-│   ├── llm.py             # LLM provider wrapper
-│   ├── sources/           # arXiv, Semantic Scholar, PubMed, IEEE connectors
-│   ├── retrieval.py       # Embeddings and vector DB
-│   ├── insights.py        # Cross-field insight discovery
-│   ├── citations.py       # IEEE / APA / Vancouver formatting
-│   └── requirements.txt   # Python dependencies
-├── eval/                  # Evaluation questions and scripts
+│   ├── main.py                # FastAPI app and endpoints
+│   ├── agent.py               # Query planner and reasoning loop
+│   ├── llm.py                 # LLM provider wrapper
+│   ├── sources/               # arXiv, Semantic Scholar, PubMed, IEEE, OpenAlex, OpenReview
+│   ├── metrics.py             # Merges, normalises and caches citation metrics
+│   ├── reviews.py             # User reviews, ratings and AI critical reviews
+│   ├── analytics.py           # Topic dashboard and citation network data
+│   ├── retrieval.py           # Embeddings and vector DB
+│   ├── insights.py            # Cross-field insight discovery
+│   ├── citations.py           # IEEE / APA / Vancouver / BibTeX formatting
+│   ├── db.py                  # SQLite models: library, notes, reviews, cache
+│   └── requirements.txt       # Python dependencies
+├── eval/                      # Evaluation questions and scripts
 ├── tests/
 ├── PRD.md
 └── README.md
@@ -161,14 +211,26 @@ QuillVerge/
 
 ## Roadmap
 
+**MVP (hackathon)**
+
 - [x] Project setup, PRD and README
-- [ ] Search connectors (arXiv, Semantic Scholar, PubMed)
+- [ ] Search connectors (arXiv, Semantic Scholar, PubMed, OpenAlex)
 - [ ] Vector DB and cross-domain semantic search
 - [ ] Summaries and RAG answers with citations
+- [ ] Multi-page React app: Search, Results and Paper details pages
+- [ ] Citation metrics and citations-per-year charts
 - [ ] Terminology translation and insight discovery
-- [ ] Citation export (IEEE, APA, Vancouver)
-- [ ] Web UI and demo
-- [ ] Evaluation results
+- [ ] Reviews and ratings, AI critical review
+- [ ] Citation export (IEEE, APA, Vancouver, BibTeX)
+- [ ] Demo and evaluation results
+
+**Stretch goals**
+
+- [ ] Analytics dashboard and citation network map
+- [ ] Compare page
+- [ ] Library with collections and notes
+- [ ] Research assistant chat
+- [ ] IEEE Xplore connector and OpenReview peer reviews
 
 ## Acknowledgements
 
