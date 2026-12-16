@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.2 |
+| **Status** | Draft v0.3 |
 | **Owner** | Ibrahim |
 | **Event** | Pak Angels Hackathon |
 | **Last updated** | 2026-12-16 |
@@ -13,7 +13,7 @@
 
 ## 1. Summary
 
-QuillVerge is an AI-powered, multi-page research web app that works across engineering and health disciplines (Mechanical, Civil, Electrical and Health Care). A user asks a research question in plain language. QuillVerge searches several scholarly sources at once, finds relevant work from different fields, explains it in a common language, and points out how ideas from one field could solve problems in another. It also shows how much impact each paper has had, through citation metrics, citation-trend graphs, reviews and ratings, and topic-level analytics. Every answer is backed by real, cited sources.
+QuillVerge is an AI-powered, multi-page research web app that works across engineering and health disciplines (Mechanical, Civil, Electrical and Health Care). A user asks a research question in plain language. QuillVerge searches several scholarly sources at once, finds relevant work from different fields, explains it in a common language, and points out how ideas from one field could solve problems in another. It also shows how much impact each paper has had, through citation metrics, citation-trend graphs, human and AI reviews, and topic-level analytics. Every answer is backed by real, cited sources.
 
 ## 2. Problem
 
@@ -40,7 +40,7 @@ Research, however, is split up by discipline. Each field has its own journals, d
 - G3. Explain unfamiliar terms and summarise papers so a non-specialist can understand them.
 - G4. Surface interdisciplinary connections and unexplored research gaps.
 - G5. Ground every answer in real sources with correct citations (no hallucinated papers).
-- G6. Help users judge a paper's impact and quality quickly, through citation metrics, citation trends over time, and reviews.
+- G6. Help users judge a paper's impact and quality quickly, through citation metrics, citation trends over time, and human and AI reviews.
 - G7. Present results as a clear multi-page app with interactive graphs and visuals, not just a list of links.
 
 ### Non-goals (for the hackathon MVP)
@@ -70,7 +70,7 @@ Research, however, is split up by discipline. Each field has its own journals, d
 6. As a student, I sort results by citation count so I can read the most influential papers first.
 7. As a researcher, I open a paper and see a graph of how many times it was cited each year, so I can tell whether interest is growing or fading.
 8. As an engineer, I see which disciplines cite a paper, so I know whether its idea has already crossed into my field.
-9. As any user, I read other users' ratings and reviews, any public peer reviews, and an AI critique of a paper's strengths and weaknesses before I spend time on it.
+9. As any user, I read human reviews (other users' ratings and reviews, and any public peer reviews) next to an AI review of a paper's strengths and weaknesses before I spend time on it.
 10. As a researcher, I open the analytics dashboard for my topic and see publications per year by discipline and the top-cited papers, authors and venues.
 11. As a student, I compare three papers side by side, with their metrics and citation trends on one chart.
 12. As a researcher, I explore a citation network map to find clusters of related work and the papers that bridge two fields.
@@ -102,9 +102,9 @@ Research, however, is split up by discipline. Each field has its own journals, d
 | F13 | **Citations-per-year graph** | Line or bar chart of how many times a paper was cited each year, with hover for exact numbers. | Must |
 | F14 | **Field-normalised impact** | Show how a paper's citations compare with papers from the same field and year, where the source provides it (for example OpenAlex's normalised citation metrics). | Should |
 | F15 | **Interdisciplinary reach** | Break down the papers that cite this one by discipline, shown as a chart and a simple "reach" score (share of citations from outside the paper's own field). | Should |
-| F16 | **User reviews and ratings** | Users give a 1 to 5 star rating and a short written review; the paper page shows the average rating and reviews. | Should |
-| F17 | **AI critical review** | LLM-generated assessment of strengths, weaknesses, limitations and how well the evidence supports the claims, based on the abstract and available text and clearly labelled as AI-generated. | Should |
-| F18 | **Public peer reviews** | Show public peer reviews where a source offers them (for example OpenReview for conference papers). | Could |
+| F16 | **Human reviews and ratings** | Users give a 1 to 5 star rating and a short written review; the paper page shows the average rating and reviews. | Must |
+| F17 | **AI review** | LLM-generated assessment of strengths, weaknesses, limitations and how well the evidence supports the claims, based on the abstract and available text and clearly labelled as AI-generated. Shown next to the human reviews so users can compare them. | Must |
+| F18 | **Public peer reviews** | Add public peer reviews to the human reviews where a source offers them (for example OpenReview for conference papers). | Could |
 | F19 | **Topic analytics dashboard** | For a search, show publications per year by discipline, top-cited papers, citation growth, top authors and venues, and open-access share. | Should |
 | F20 | **Citation network map** | Interactive graph of papers (sized by citations, coloured by discipline) and their citation links; click a node to open the paper. | Could |
 | F21 | **Paper comparison** | Compare two to four papers side by side: metrics table, overlaid citation trends and an AI-written summary of differences. | Could |
@@ -123,7 +123,7 @@ Research, however, is split up by discipline. Each field has its own journals, d
 - **Accuracy**: no fabricated papers or citations. Every cited source must link to a real record (DOI, arXiv ID or PubMed ID). Metrics must come from a named data source.
 - **Metric transparency**: every metric shows its source and when it was last updated, because citation counts differ between databases.
 - **Latency**: first results in under 10 seconds for a typical query; full summary in under 30 seconds; a paper's metrics and charts in under 5 seconds (from cache after the first load).
-- **Transparency**: users can always see which sources an answer came from, and AI-generated content (summaries, critical reviews) is labelled as such.
+- **Transparency**: users can always see which sources an answer came from, and AI-generated content (summaries, AI reviews) is labelled as such.
 - **Usability**: consistent navigation across pages; charts readable on a laptop screen and usable on a tablet.
 - **Accessibility**: charts have text labels and data tables as an alternative; colours are distinguishable for colour-blind users.
 - **Respect for source terms**: use official APIs and follow their rate limits and terms of use; cache responses to reduce load.
@@ -163,9 +163,9 @@ flowchart TD
 2. **Query planner (agent)**: uses an LLM to rewrite the question into discipline-specific search queries and synonyms. Follows a ReAct-style loop (reason, search, observe, decide) similar to the existing prototype in our working folder.
 3. **Source connectors**: one small Python module per source, all returning a common `Paper` schema.
 4. **Vector store**: embeddings of abstracts for semantic retrieval across fields.
-5. **LLM reasoning layer**: summaries, terminology translation, insight discovery and AI critical reviews, all constrained to retrieved context.
+5. **LLM reasoning layer**: summaries, terminology translation, insight discovery and AI reviews, all constrained to retrieved context.
 6. **Metrics service**: fetches citation counts, citations per year, citing papers and normalised impact; merges sources by DOI; caches results.
-7. **Review service**: stores user ratings and reviews, and pulls public peer reviews where available.
+7. **Review service**: handles both kinds of review. Human reviews: stores user ratings and reviews, and pulls public peer reviews where available. AI reviews: asks the LLM reasoning layer for a critical review and caches it.
 8. **Analytics service**: builds topic-level statistics and citation network data.
 9. **Citation formatter**: turns `Paper` records into IEEE, APA, Vancouver and BibTeX strings.
 10. **App database**: SQLite for the library, notes, reviews and metric cache.
@@ -176,7 +176,7 @@ flowchart TD
 |---|---|
 | `Paper` | id, DOI / arXiv ID / PubMed ID, title, authors, year, venue, abstract, URL, disciplines, open-access flag |
 | `PaperMetrics` | paper id, citation count, influential citation count, reference count, citations by year, normalised impact, citing disciplines, source, updated at |
-| `Review` | paper id, display name, rating (1 to 5), text, created at, source (user / peer review / AI) |
+| `Review` | paper id, kind (human / AI), source (user / peer review / AI model), display name, rating (1 to 5, human only), text, created at |
 | `Collection` | id, name, paper ids, notes |
 
 ## 9. Pages and navigation
@@ -185,7 +185,7 @@ flowchart TD
 |---|---|---|
 | **Home / Search** | Question box, discipline filters, example questions, recent searches. | F1, F24 |
 | **Results** | Papers grouped by discipline; cards with summary, year, venue, citation count and rating; sort and filter controls. | F2 to F5, F11, F12 |
-| **Paper details** | AI summary, metric tiles, citations-per-year chart, citing-disciplines chart, reviews and ratings, AI critical review, term explanations, related papers, cite and save buttons. | F5, F7, F9, F11, F13 to F18 |
+| **Paper details** | AI summary, metric tiles, citations-per-year chart, citing-disciplines chart, human reviews and ratings, AI review, term explanations, related papers, cite and save buttons. | F5, F7, F9, F11, F13 to F18 |
 | **Insights** | Cross-field connections, transferable methods, research gaps. | F8 |
 | **Analytics dashboard** | Publications per year by discipline, top-cited papers, citation growth, top authors and venues, open-access share. | F19, F22 |
 | **Citation network** | Interactive force-directed graph of papers and citations. | F20 |
@@ -235,7 +235,7 @@ The project description asks us to evaluate on the first five dimensions; the la
 | **M2: Semantic layer** | Embeddings + vector DB + cross-domain query expansion. |
 | **M3: LLM features** | Summaries, RAG answers with citations, terminology translation. |
 | **M4: Core pages** | React app shell with routing; Search, Results and Paper details pages. |
-| **M5: Metrics and reviews** | Citation metrics, citations-per-year chart, interdisciplinary reach, user reviews and AI critical review. |
+| **M5: Metrics and reviews** | Citation metrics, citations-per-year chart, interdisciplinary reach, human and AI reviews. |
 | **M6: Insights and export** | Insights page and citation export. |
 | **M7: Stretch pages** | Analytics dashboard, citation network, Compare, Library, Research assistant (in that order, as time allows). |
 | **M8: Demo** | Demo questions, evaluation numbers, pitch slides. |
@@ -248,7 +248,7 @@ The project description asks us to evaluate on the first five dimensions; the la
 | Source API limits or missing keys (e.g. IEEE) | Start with free APIs (arXiv, Semantic Scholar, PubMed, OpenAlex); cache results; add IEEE if a key is available. |
 | Citation counts differ between sources | Show which source each number comes from; prefer one source per metric; never mix counts silently. |
 | Citations by year only cover recent years (OpenAlex keeps the last ten) | Label the chart's time range; use the total count for older citations. |
-| Few user reviews at demo time | Show AI critical review and peer reviews alongside; seed a few example reviews clearly marked as demo data. |
+| Few human reviews at demo time | The AI review is always available; add peer reviews where they exist; seed a few example human reviews clearly marked as demo data. |
 | Too many pages for the deadline | Build Must pages first (Search, Results, Paper details); treat other pages as stretch goals. |
 | Tight hackathon deadline | Narrow MVP scope, use Claude Code to speed up development, cut "Could" features first. |
 | Poor cross-domain matching | Combine LLM synonym expansion with embedding search; tune on the evaluation set. |
@@ -259,8 +259,7 @@ The project description asks us to evaluate on the first five dimensions; the la
 1. Which LLM provider will we use for the demo, given cost and API key availability?
 2. Will we get IEEE Xplore API access in time, or demo without it?
 3. Which 3 to 5 demo questions best show the cross-disciplinary value to the judges?
-4. For "reviews", should the MVP focus on user ratings, AI critical reviews, public peer reviews, or all three?
-5. Which stretch pages matter most for the demo: Analytics dashboard, Citation network, Compare, Library or Research assistant?
+4. Which stretch pages matter most for the demo: Analytics dashboard, Citation network, Compare, Library or Research assistant?
 
 ## 15. Prior work and inspiration
 
