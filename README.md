@@ -35,7 +35,9 @@ QuillVerge is an AI-powered, **multi-page research web app** that works across *
 - **Citation trend graphs**: line and bar charts of how many times each paper has been cited, year by year.
 - **Field-normalised impact**: compares a paper's citations with others from the same field and year, where the data source provides it.
 - **Interdisciplinary reach**: shows which disciplines cite a paper, so you can see how far an idea has travelled beyond its home field.
-- **Reviews and ratings**: star ratings and written reviews from QuillVerge users, public peer reviews where available (for example from OpenReview), and an AI-generated critical review of strengths and weaknesses.
+- **Human and AI reviews**: every paper page shows two kinds of review side by side.
+  - **Human reviews**: 1 to 5 star ratings and written reviews from QuillVerge users, plus public peer reviews where available (for example from OpenReview).
+  - **AI reviews**: an AI-generated critical review of the paper's strengths, weaknesses, limitations and how well the evidence supports its claims, clearly labelled as AI-generated.
 - **Topic analytics dashboard**: publications per year by discipline, most-cited papers, top authors and venues, and open-access share for any search.
 - **Paper comparison**: put two to four papers side by side with their metrics and citation trends.
 - **Citation network map**: an interactive graph of how papers and disciplines cite each other.
@@ -52,7 +54,7 @@ QuillVerge is an AI-powered, **multi-page research web app** that works across *
 |---|---|
 | **Home / Search** | Question box, discipline filters (Mechanical, Civil, Electrical, Health Care), example questions and recent searches. |
 | **Results** | Papers grouped by discipline, each card with a short summary, year, venue and citation count. Sort by relevance, citations or year, and filter by year range, open access or minimum citations. |
-| **Paper details** | Full AI summary, key metrics, citations-per-year chart, who cites it by discipline, reviews and ratings, AI critical review, term explanations, related papers and citation export. |
+| **Paper details** | Full AI summary, key metrics, citations-per-year chart, who cites it by discipline, human reviews and ratings alongside the AI review, term explanations, related papers and citation export. |
 | **Insights** | Cross-field connections, transferable methods and unexplored research gaps for the current topic. |
 | **Analytics dashboard** | Topic-level graphs: publications over time per discipline, top-cited papers, citation growth, top authors and venues, open-access share. |
 | **Citation network** | Interactive map of papers (sized by citations, coloured by discipline) and the links between them. |
@@ -108,9 +110,9 @@ A **FastAPI** service, also in Python, that does all the heavy lifting. The fron
 | `GET /papers/{id}` | Paper details and AI summary (objective, method, results, limitations) |
 | `GET /papers/{id}/metrics` | Citation count, influential citations, references, citations per year, field-normalised impact |
 | `GET /papers/{id}/citing` | Papers that cite this one, with their disciplines (for interdisciplinary reach) |
-| `GET /papers/{id}/reviews` | User reviews and ratings plus public peer reviews where available |
+| `GET /papers/{id}/reviews` | Human reviews: user ratings and reviews, plus public peer reviews where available |
 | `POST /papers/{id}/reviews` | Add a star rating and written review |
-| `POST /papers/{id}/ai-review` | AI-generated critical review of strengths, weaknesses and limitations |
+| `POST /papers/{id}/ai-review` | AI review: critical assessment of strengths, weaknesses and limitations |
 | `POST /translate-term` | Explain a term from one field in the language of another |
 | `POST /insights` | Suggest cross-field methods and unexplored research gaps |
 | `POST /analytics` | Topic-level statistics for the dashboard |
@@ -220,7 +222,7 @@ QuillVerge/
 - [ ] Multi-page React app: Search, Results and Paper details pages
 - [ ] Citation metrics and citations-per-year charts
 - [ ] Terminology translation and insight discovery
-- [ ] Reviews and ratings, AI critical review
+- [ ] Human and AI reviews
 - [ ] Citation export (IEEE, APA, Vancouver, BibTeX)
 - [ ] Demo and evaluation results
 
