@@ -49,9 +49,36 @@ flowchart LR
 | Language | **Python 3.10+** |
 | AI model | **Large Language Model** via API (provider kept swappable) |
 | Retrieval | **Vector database** (ChromaDB to start) with text embeddings for semantic search across fields |
-| Backend | FastAPI |
-| Front end | **Web-based UI** (Streamlit for the MVP) |
+| Frontend | **Streamlit** web UI |
+| Backend | **FastAPI** REST API |
 | Data sources | arXiv, Semantic Scholar, PubMed, IEEE Xplore APIs |
+
+### Frontend
+
+A **Streamlit** web app, written in Python, that users open in the browser. It provides:
+
+- A question box for plain-language research questions
+- Results grouped by discipline (Mechanical, Civil, Electrical, Health Care), shown as paper cards with summaries
+- An insights panel for cross-field connections and research gaps
+- Click-to-explain for unfamiliar terms
+- Citation export (IEEE, APA, Vancouver)
+
+We chose Streamlit because the whole team can build it in Python and ship a working UI quickly within the hackathon deadline. If time allows after the MVP, the same backend can serve a React/Next.js frontend.
+
+### Backend
+
+A **FastAPI** service, also in Python, that does all the heavy lifting. The frontend only calls its endpoints.
+
+| Endpoint (planned) | Purpose |
+|---|---|
+| `POST /search` | Take a question, expand terms per discipline, search all sources in parallel, and return ranked papers tagged by field |
+| `POST /answer` | Return a source-backed RAG answer with inline citations |
+| `POST /summarize` | Summarise a paper into objective, method, results and limitations |
+| `POST /translate-term` | Explain a term from one field in the language of another |
+| `POST /insights` | Suggest cross-field methods and unexplored research gaps |
+| `POST /citations` | Format selected papers as IEEE, APA or Vancouver |
+
+Inside the backend: source connectors (arXiv, Semantic Scholar, PubMed, IEEE), an embedding and vector DB layer (ChromaDB), the LLM agent that plans queries and reasons over results, and the citation formatter.
 
 The exact choices are tracked in the [PRD](PRD.md#9-tech-stack) and may change as we build.
 
@@ -80,7 +107,12 @@ cd QuillVerge-AI-Driven-Applied-Research-Intelligence
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # then add your API keys
-streamlit run app.py
+
+# Terminal 1: start the backend API (http://localhost:8000/docs)
+uvicorn backend.main:app --reload
+
+# Terminal 2: start the frontend (http://localhost:8501)
+streamlit run frontend/app.py
 ```
 
 Planned environment variables:
@@ -96,8 +128,10 @@ NCBI_API_KEY=optional   # PubMed
 
 ```text
 QuillVerge/
-├── app.py                 # Streamlit web UI
-├── quillverge/
+├── frontend/
+│   └── app.py             # Streamlit web UI (calls the backend API)
+├── backend/
+│   ├── main.py            # FastAPI app and endpoints
 │   ├── agent.py           # Query planner and reasoning loop
 │   ├── llm.py             # LLM provider wrapper
 │   ├── sources/           # arXiv, Semantic Scholar, PubMed, IEEE connectors
