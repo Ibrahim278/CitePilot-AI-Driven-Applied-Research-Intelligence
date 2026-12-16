@@ -1,6 +1,6 @@
-# CitePilot: AI-driven applied research intelligence
+# QuillVerge: AI-driven applied research intelligence
 
-> One research assistant that breaks down the walls between engineering and health disciplines.
+> **Where research fields converge.** One research assistant that breaks down the walls between engineering and health disciplines.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Status](https://img.shields.io/badge/status-hackathon%20MVP-orange)](#roadmap)
@@ -16,7 +16,7 @@ Many important breakthroughs happen where fields meet: biomedical devices (Healt
 
 ## Proposed solution
 
-CitePilot is an AI-powered research assistant that works across **Mechanical, Civil, Electrical and Health Care**. You ask a research question in plain language. CitePilot searches several sources at once (such as IEEE Xplore, PubMed, arXiv and Semantic Scholar), finds relevant studies from different disciplines, and explains them in a common language.
+QuillVerge is an AI-powered research assistant that works across **Mechanical, Civil, Electrical and Health Care**. You ask a research question in plain language. QuillVerge searches several sources at once (such as IEEE Xplore, PubMed, arXiv and Semantic Scholar), finds relevant studies from different disciplines, and explains them in a common language.
 
 ### Key features
 
@@ -61,7 +61,7 @@ This project is being built for the **Pak Angels Hackathon**, which has a tight 
 
 ## Evaluation
 
-We will measure CitePilot on:
+We will measure QuillVerge on:
 
 - **Search relevance**: are the returned papers actually useful for the question?
 - **Summary accuracy**: do summaries match the source papers?
@@ -75,8 +75,8 @@ Targets are in the [PRD](PRD.md#10-evaluation-and-success-metrics).
 > The code is not written yet. These are the planned setup steps.
 
 ```bash
-git clone https://github.com/Ibrahim278/CitePilot-AI-Driven-Applied-Research-Intelligence.git
-cd CitePilot-AI-Driven-Applied-Research-Intelligence
+git clone https://github.com/Ibrahim278/QuillVerge-AI-Driven-Applied-Research-Intelligence.git
+cd QuillVerge-AI-Driven-Applied-Research-Intelligence
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # then add your API keys
@@ -95,9 +95,9 @@ NCBI_API_KEY=optional   # PubMed
 ## Planned project structure
 
 ```text
-CitePilot/
+QuillVerge/
 ├── app.py                 # Streamlit web UI
-├── citepilot/
+├── quillverge/
 │   ├── agent.py           # Query planner and reasoning loop
 │   ├── llm.py             # LLM provider wrapper
 │   ├── sources/           # arXiv, Semantic Scholar, PubMed, IEEE connectors
