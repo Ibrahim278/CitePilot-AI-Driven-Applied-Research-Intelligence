@@ -1,4 +1,4 @@
-# Product Requirements Document: CiteLab
+# Product Requirements Document: CitePilot
 
 **AI-Driven Applied Research Intelligence**
 
@@ -13,7 +13,7 @@
 
 ## 1. Summary
 
-CiteLab is an AI-powered research assistant that works across engineering and health disciplines (Mechanical, Civil, Electrical and Health Care). A user asks a research question in plain language. CiteLab searches several scholarly sources at once, finds relevant work from different fields, explains it in a common language, and points out how ideas from one field could solve problems in another. Every answer is backed by real, cited sources.
+CitePilot is an AI-powered research assistant that works across engineering and health disciplines (Mechanical, Civil, Electrical and Health Care). A user asks a research question in plain language. CitePilot searches several scholarly sources at once, finds relevant work from different fields, explains it in a common language, and points out how ideas from one field could solve problems in another. Every answer is backed by real, cited sources.
 
 ## 2. Problem
 
@@ -141,7 +141,7 @@ The project description asks us to evaluate on these dimensions:
 | **Summary accuracy** | Manual check that objective/method/results/limitations match the abstract. | ≥ 85% judged correct |
 | **Cross-field connections** | Share of queries where results include at least two disciplines and a useful link between them. | ≥ 70% |
 | **Citation correctness** | Every citation resolves to a real paper. | 100% |
-| **Research time saved** | Compare time to find 5 relevant cross-field papers manually vs. with CiteLab. | ≥ 50% faster |
+| **Research time saved** | Compare time to find 5 relevant cross-field papers manually vs. with CitePilot. | ≥ 50% faster |
 
 ## 11. Milestones (hackathon timeline)
 
@@ -173,4 +173,4 @@ The project description asks us to evaluate on these dimensions:
 
 ## 14. Prior work and inspiration
 
-The starting point is an open-source, MIT-licensed "AI Research Agent" prototype (a short Python ReAct agent using Groq and DuckDuckGo search) kept in our working folder. CiteLab goes beyond it by searching scholarly databases instead of general web search, adding a vector database for cross-domain semantic matching, focusing on interdisciplinary insights, and providing a web UI and proper citations.
+The starting point is an open-source, MIT-licensed "AI Research Agent" prototype (a short Python ReAct agent using Groq and DuckDuckGo search) kept in our working folder. CitePilot goes beyond it by searching scholarly databases instead of general web search, adding a vector database for cross-domain semantic matching, focusing on interdisciplinary insights, and providing a web UI and proper citations.
