@@ -87,7 +87,7 @@ Research, however, is split up by discipline. Each field has its own journals, d
 - **Transparency**: users can always see which sources an answer came from.
 - **Respect for source terms**: use official APIs and follow their rate limits and terms of use.
 - **Security**: API keys live in environment variables and are never committed.
-- **Portability**: runs locally with `pip install` and one command for the demo.
+- **Portability**: runs locally with `pip install` for the backend and `npm install` for the frontend, one command each for the demo.
 
 ## 8. System overview
 
@@ -121,13 +121,13 @@ flowchart TD
 
 | Layer | Choice (MVP) | Notes |
 |---|---|---|
-| Language | Python 3.10+ | |
+| Languages | Python 3.10+ (backend), JavaScript/TypeScript (frontend) | |
 | LLM | Hosted LLM via API (e.g. Claude or Groq-hosted open models) | Behind a thin wrapper so the provider can be swapped. |
 | Orchestration | Plain Python agent loop, optionally LangChain or LlamaIndex | Keep it simple for the hackathon. |
 | Embeddings | Sentence-transformers or provider embedding API | |
 | Vector DB | ChromaDB (local) | FAISS or Qdrant as alternatives. |
 | Backend API | FastAPI | |
-| Web UI | Streamlit for the MVP | Could move to React/Next.js later. |
+| Frontend | React (with Vite) | Decided: separate single-page app that calls the backend API. |
 | Data sources | arXiv API, Semantic Scholar API, PubMed E-utilities, IEEE Xplore API | IEEE needs an API key. |
 | Dev tooling | Claude Code, Git/GitHub | |
 
@@ -152,7 +152,7 @@ The project description asks us to evaluate on these dimensions:
 | **M2: Semantic layer** | Embeddings + vector DB + cross-domain query expansion. |
 | **M3: LLM features** | Summaries, RAG answers with citations, terminology translation. |
 | **M4: Insights + citations** | Interdisciplinary insight panel and citation export. |
-| **M5: UI + demo** | Streamlit UI, demo questions, evaluation numbers, pitch slides. |
+| **M5: UI + demo** | React UI, demo questions, evaluation numbers, pitch slides. |
 
 ## 12. Risks and mitigations
 
@@ -168,8 +168,7 @@ The project description asks us to evaluate on these dimensions:
 
 1. Which LLM provider will we use for the demo, given cost and API key availability?
 2. Will we get IEEE Xplore API access in time, or demo without it?
-3. Streamlit only, or a separate React front end if time allows?
-4. Which 3 to 5 demo questions best show the cross-disciplinary value to the judges?
+3. Which 3 to 5 demo questions best show the cross-disciplinary value to the judges?
 
 ## 14. Prior work and inspiration
 

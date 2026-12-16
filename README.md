@@ -46,16 +46,16 @@ flowchart LR
 
 | Layer | Technology |
 |---|---|
-| Language | **Python 3.10+** |
+| Languages | **Python 3.10+** (backend), **JavaScript/TypeScript** (frontend) |
 | AI model | **Large Language Model** via API (provider kept swappable) |
 | Retrieval | **Vector database** (ChromaDB to start) with text embeddings for semantic search across fields |
-| Frontend | **Streamlit** web UI |
+| Frontend | **React** (with Vite) web UI |
 | Backend | **FastAPI** REST API |
 | Data sources | arXiv, Semantic Scholar, PubMed, IEEE Xplore APIs |
 
 ### Frontend
 
-A **Streamlit** web app, written in Python, that users open in the browser. It provides:
+A **React** single-page app (built with Vite) that users open in the browser. It talks to the backend over HTTP/JSON. It provides:
 
 - A question box for plain-language research questions
 - Results grouped by discipline (Mechanical, Civil, Electrical, Health Care), shown as paper cards with summaries
@@ -63,7 +63,7 @@ A **Streamlit** web app, written in Python, that users open in the browser. It p
 - Click-to-explain for unfamiliar terms
 - Citation export (IEEE, APA, Vancouver)
 
-We chose Streamlit because the whole team can build it in Python and ship a working UI quickly within the hackathon deadline. If time allows after the MVP, the same backend can serve a React/Next.js frontend.
+We chose React for a polished, responsive interface that we can keep growing after the hackathon. Keeping it separate from the Python backend means the UI and the AI logic can be built in parallel.
 
 ### Backend
 
@@ -104,15 +104,25 @@ Targets are in the [PRD](PRD.md#10-evaluation-and-success-metrics).
 ```bash
 git clone https://github.com/Ibrahim278/QuillVerge-AI-Driven-Applied-Research-Intelligence.git
 cd QuillVerge-AI-Driven-Applied-Research-Intelligence
+```
+
+Prerequisites: Python 3.10+ and Node.js 20+.
+
+**Backend** (terminal 1, API docs at http://localhost:8000/docs):
+
+```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 cp .env.example .env   # then add your API keys
-
-# Terminal 1: start the backend API (http://localhost:8000/docs)
 uvicorn backend.main:app --reload
+```
 
-# Terminal 2: start the frontend (http://localhost:8501)
-streamlit run frontend/app.py
+**Frontend** (terminal 2, app at http://localhost:5173):
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
 Planned environment variables:
@@ -128,8 +138,12 @@ NCBI_API_KEY=optional   # PubMed
 
 ```text
 QuillVerge/
-├── frontend/
-│   └── app.py             # Streamlit web UI (calls the backend API)
+├── frontend/              # React + Vite web UI (calls the backend API)
+│   ├── src/
+│   │   ├── components/    # Search box, paper cards, insights panel, citation export
+│   │   ├── api.ts         # Client for the backend endpoints
+│   │   └── App.tsx
+│   └── package.json
 ├── backend/
 │   ├── main.py            # FastAPI app and endpoints
 │   ├── agent.py           # Query planner and reasoning loop
@@ -137,7 +151,8 @@ QuillVerge/
 │   ├── sources/           # arXiv, Semantic Scholar, PubMed, IEEE connectors
 │   ├── retrieval.py       # Embeddings and vector DB
 │   ├── insights.py        # Cross-field insight discovery
-│   └── citations.py       # IEEE / APA / Vancouver formatting
+│   ├── citations.py       # IEEE / APA / Vancouver formatting
+│   └── requirements.txt   # Python dependencies
 ├── eval/                  # Evaluation questions and scripts
 ├── tests/
 ├── PRD.md
