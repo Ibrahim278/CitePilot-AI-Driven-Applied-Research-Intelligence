@@ -127,7 +127,7 @@ The exact choices are tracked in the [PRD](PRD.md#10-tech-stack) and may change 
 
 ## Built with Claude Code
 
-This project is being built for the **Pak Angels Hackathon**, which has a tight deadline. To move fast, we are using [Claude Code](https://claude.com/claude-code), Anthropic's agentic coding tool, to help with planning, writing code, documentation and testing. All AI-assisted work is reviewed by the team before it is merged.
+This project is being built for the **Pak Angels Hackathon**, which has a tight deadline. To move fast, we are using [Claude Code](https://claude.com/claude-code), Anthropic's agentic coding tool, to help with planning, writing code, documentation and testing. All AI-assisted work is reviewed by the team before it is merged. Project rules for Claude Code live in [CLAUDE.md](CLAUDE.md), and every work session is logged in [SESSIONS.md](SESSIONS.md).
 
 ## Evaluation
 
@@ -155,10 +155,11 @@ Prerequisites: Python 3.10+ and Node.js 20+.
 **Backend** (terminal 1, API docs at http://localhost:8000/docs):
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r backend/requirements.txt
 cp .env.example .env   # then add your API keys
-uvicorn backend.main:app --reload
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
 ```
 
 **Frontend** (terminal 2, app at http://localhost:5173):
@@ -179,34 +180,44 @@ IEEE_XPLORE_API_KEY=optional
 NCBI_API_KEY=optional   # PubMed
 ```
 
-## Planned project structure
+## Project structure
+
+Starter folders exist for every component. Each one has a README that says what goes in it.
 
 ```text
 QuillVerge/
-├── frontend/                  # React + Vite multi-page app (calls the backend API)
-│   ├── src/
-│   │   ├── pages/             # Search, Results, PaperDetails, Insights, Analytics,
-│   │   │                      # Network, Compare, Assistant, Library, About
-│   │   ├── components/        # Paper cards, metric tiles, review widgets, filters
-│   │   ├── charts/            # Citation trend, discipline breakdown, network graph
-│   │   ├── api.ts             # Client for the backend endpoints
-│   │   └── App.tsx            # Routes and layout
-│   └── package.json
+├── frontend/                  # React + Vite + TypeScript multi-page app
+│   ├── public/                # Static assets
+│   └── src/
+│       ├── pages/             # Search, Results, Paper, Insights, Analytics,
+│       │                      # Network, Compare, Assistant, Library, About
+│       ├── components/        # Paper cards, metric tiles, review widgets, filters
+│       ├── charts/            # Citation trends, discipline breakdown, network graph
+│       ├── api/               # Typed client for the backend endpoints
+│       ├── types/             # Shared TypeScript types
+│       └── styles/            # Tailwind and global styles
 ├── backend/
-│   ├── main.py                # FastAPI app and endpoints
-│   ├── agent.py               # Query planner and reasoning loop
-│   ├── llm.py                 # LLM provider wrapper
-│   ├── sources/               # arXiv, Semantic Scholar, PubMed, IEEE, OpenAlex, OpenReview
-│   ├── metrics.py             # Merges, normalises and caches citation metrics
-│   ├── reviews.py             # User reviews, ratings and AI critical reviews
-│   ├── analytics.py           # Topic dashboard and citation network data
-│   ├── retrieval.py           # Embeddings and vector DB
-│   ├── insights.py            # Cross-field insight discovery
-│   ├── citations.py           # IEEE / APA / Vancouver / BibTeX formatting
-│   ├── db.py                  # SQLite models: library, notes, reviews, cache
-│   └── requirements.txt       # Python dependencies
-├── eval/                      # Evaluation questions and scripts
-├── tests/
+│   ├── app/
+│   │   ├── api/               # FastAPI routers
+│   │   ├── agent/             # Query planner and reasoning loop
+│   │   ├── llm/               # Swappable LLM provider wrapper and prompts
+│   │   ├── sources/           # arXiv, Semantic Scholar, PubMed, OpenAlex, IEEE, OpenReview
+│   │   ├── retrieval/         # Embeddings and vector DB
+│   │   ├── metrics/           # Citation metrics: merge, normalise, cache
+│   │   ├── reviews/           # Human reviews and AI reviews
+│   │   ├── insights/          # Cross-field insights and term translation
+│   │   ├── analytics/         # Topic dashboard and citation network data
+│   │   ├── citations/         # IEEE / APA / Vancouver / BibTeX formatting
+│   │   ├── db/                # SQLite models: library, notes, reviews, cache
+│   │   ├── schemas/           # Pydantic models
+│   │   └── core/              # Settings and logging
+│   ├── tests/
+│   └── requirements.txt
+├── eval/                      # Evaluation questions, scripts and results
+├── docs/                      # Extra documentation
+├── .env.example               # Environment variable template
+├── CLAUDE.md                  # Guidance for Claude Code and contributors
+├── SESSIONS.md                # Log of work sessions and decisions
 ├── PRD.md
 └── README.md
 ```
@@ -216,6 +227,7 @@ QuillVerge/
 **MVP (hackathon)**
 
 - [x] Project setup, PRD and README
+- [x] Starter folders, CLAUDE.md and session log
 - [ ] Search connectors (arXiv, Semantic Scholar, PubMed, OpenAlex)
 - [ ] Vector DB and cross-domain semantic search
 - [ ] Summaries and RAG answers with citations

@@ -1,0 +1,11 @@
+# Starter dependencies. Pin versions once the first working build exists.
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+httpx
+sqlalchemy
+chromadb
+sentence-transformers
+python-dotenv
+pytest
