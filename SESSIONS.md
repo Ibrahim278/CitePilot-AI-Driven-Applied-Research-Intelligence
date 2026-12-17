@@ -1,0 +1,60 @@
+# Session log
+
+A running record of the work sessions on QuillVerge AI: what was decided, what changed and what is still open. Add a new entry at the top of the log for every session.
+
+**Entry template**
+
+```markdown
+## Session N: <short title> (YYYY-MM-DD)
+
+**Goal:** what the session set out to do
+**Decisions:** what was decided, and by whom
+**Changes:** files, PRs
+**Open questions / next steps:** what is left
+```
+
+---
+
+## Session 1: Project kickoff, docs and repo setup (2026-12-16)
+
+**Goal:** Turn the project idea into a written plan and a starter repository for the Pak Angels Hackathon.
+
+**Inputs**
+
+- The project description (cross-disciplinary research assistant for Mechanical, Civil, Electrical and Health Care).
+- An open-source, MIT-licensed "AI Research Agent" prototype by Vaibhav Bhoyate (a small Python ReAct agent using Groq and DuckDuckGo search), used as the base idea and credited in the README and PRD.
+
+**Work done, in order**
+
+| Step | Change | PR |
+|---|---|---|
+| 1 | Wrote the first PRD and starter README (title, problem, solution, tech stack, Claude Code note, setup, roadmap). | #1 |
+| 2 | Renamed the project from NexusAI to Fieldbridge. | #2 |
+| 3 | Renamed to CiteLab, because companies already use the name Fieldbridge. | #3 |
+| 4 | Renamed to CitePilot, because a research paper already uses the name CiteLab. | #4 |
+| 5 | Renamed to QuillVerge and added the tagline "Where research fields converge". A web search found nothing else using the name. | #5 |
+| 6 | Set the full title to **QuillVerge AI: Applied Research Intelligence**. The repo name stayed `QuillVerge-AI-Driven-Applied-Research-Intelligence`. | #6 |
+| 7 | Described the frontend and backend separately in the README (FastAPI backend with planned endpoints). | #7 |
+| 8 | Chose **React (with Vite)** for the frontend instead of Streamlit. | #8 |
+| 9 | Planned a **multi-page app** with paper metrics: citation counts, citations-per-year graphs, interdisciplinary reach, reviews, analytics dashboard, citation network, compare and library. Added OpenAlex and OpenReview as data sources. PRD v0.2. | #9 |
+| 10 | Defined reviews as **human and AI reviews**, both must-have. PRD v0.3. | #10 |
+| 11 | Added **PhD candidate** and **Research scientist** to the PRD's target users. | #11 |
+| 12 | Added this session log, starter folders for every component, `CLAUDE.md`, `.env.example` and `.gitignore`. | #12 |
+
+**Decisions**
+
+- Name: QuillVerge AI, tagline "Where research fields converge".
+- Stack: Python 3.10+ and FastAPI backend; React + Vite + TypeScript frontend; ChromaDB vector store; SQLite app database; LLM via a swappable API wrapper.
+- Data sources: arXiv, Semantic Scholar, PubMed, OpenAlex, IEEE Xplore (if a key is available) and OpenReview.
+- Reviews: human reviews (user ratings and written reviews, plus public peer reviews) shown next to an AI review.
+- MVP pages first: Search, Results and Paper details. The other pages are stretch goals.
+- Claude Code is used to move quickly because of the hackathon deadline. All AI-assisted work is reviewed before merging.
+
+**Open questions / next steps**
+
+1. Which LLM provider to use for the demo.
+2. Whether IEEE Xplore API access arrives in time.
+3. Which 3 to 5 demo questions to use.
+4. Which stretch pages matter most for the demo.
+5. Which license to use.
+6. Next build step: scaffold the React app and the FastAPI app, then build the first source connectors (milestones M1 and M4 in the PRD).
