@@ -25,6 +25,7 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 - Results shows a hint after 12 seconds that a sleeping free server can take up to a minute.
 - Deployment steps written up in `docs/DEPLOY.md`. Ibrahim has to connect the repo and add keys in the Render and Vercel dashboards himself.
 - After the first Render deploy, new searches took 40 to 61 s: embedding ~150 full abstracts is slow on the free CPU. Rerank now embeds only the top 50 results by fusion score, using the title and first 700 characters. Locally that cut embedding time from 9.0 s to 1.6 s. The rest keep their source order below the reranked ones.
+- `CORS_ORIGINS` was saved on Render with a trailing slash, which blocked the live site. The backend now drops a trailing slash from each origin.
 **Open questions / next steps:** Ibrahim deploys (Render first, then Vercel, then set `CORS_ORIGINS`). Then run the three demo questions on the live site.
 
 ## Session 7: README refresh (2026-12-19)
