@@ -5,9 +5,12 @@ FastAPI service in Python 3.10+. It does all the heavy lifting: searching source
 ```bash
 cd backend
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload   # once app/main.py exists
+pip install -r requirements-dev.txt   # runtime deps plus pytest
+uvicorn app.main:app --reload        # http://localhost:8000/docs
+pytest
 ```
+
+Settings come from the `.env` file at the repo root (`app/core/config.py`). `GET /health` reports the API version and whether the LLM key is set.
 
 | Folder | Component |
 |---|---|

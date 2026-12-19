@@ -185,7 +185,8 @@ flowchart TD
 
 | Page | Contents | Key features |
 |---|---|---|
-| **Home / Search** | Question box, discipline filters, example questions, recent searches. | F1, F24 |
+| **Landing** | Tagline, search box with example questions, the four fields, how it works, key features, data sources. | F1 |
+| **Search** | Question box, discipline filters, example questions, recent searches. | F1, F24 |
 | **Results** | Papers grouped by discipline; cards with summary, year, venue, citation count and rating; sort and filter controls. | F2 to F5, F11, F12 |
 | **Paper details** | AI summary, metric tiles, citations-per-year chart, citing-disciplines chart, human reviews and ratings, AI review, term explanations, related papers, cite and save buttons. | F5, F7, F9, F11, F13 to F18 |
 | **Insights** | Cross-field connections, transferable methods, research gaps. | F8 |

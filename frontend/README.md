@@ -2,7 +2,17 @@
 
 React + Vite multi-page app, written in TypeScript. It calls the FastAPI backend over HTTP/JSON and never talks to data sources or the LLM directly.
 
-The app itself has not been scaffolded yet. When it is, run `npm create vite@latest . -- --template react-ts` in this folder and keep the folders below.
+Needs Node.js 24 (or 22.22+); see `.nvmrc`. Built with Vite, React 19, TypeScript (strict), Tailwind CSS v4, React Router, TanStack Query and Recharts.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # vitest
+npm run lint     # oxlint
+npm run build    # type check and production build
+```
+
+The backend URL comes from `VITE_API_URL` in the repo-root `.env` (default `http://localhost:8000`). Routes are in `src/routes.tsx`. `vercel.json` sends every path to `index.html` so deep links work on Vercel.
 
 | Folder | Contents |
 |---|---|
