@@ -145,6 +145,27 @@ def test_rerank_prefers_meaning_over_source_rank():
     assert out[0].similarity > out[1].similarity
 
 
+def test_rerank_embeds_only_the_top_results(monkeypatch):
+    monkeypatch.setattr(rerank_mod, "RERANK_TOP", 2)
+    embedded: list[str] = []
+
+    class Recording(FakeEmbedder):
+        def embed(self, texts):
+            embedded.extend(texts)
+            return super().embed(texts)
+
+    results = [
+        result(1, "Concrete bridge corrosion", 0.05),
+        result(2, "Bone fracture healing", 0.04),
+        result(3, "Bone fracture fixation", 0.01),
+    ]
+    out = rerank_mod.rerank_sync("bone fracture", results, Recording())
+    assert [r.paper.id for r in out] == ["x:2", "x:1", "x:3"]
+    assert out[2].similarity is None and out[2].score < out[1].score
+    assert len(embedded) == 3  # two papers plus the query
+    assert all(len(t) <= rerank_mod.TEXT_CHARS for t in embedded)
+
+
 async def test_rerank_off_by_default_in_tests():
     results = [result(1, "a", 1.0)]
     assert await rerank_mod.rerank("q", results) == (results, False)
