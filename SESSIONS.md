@@ -15,6 +15,15 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 12: Seven new features (2026-12-19)
+
+**Goal:** Ibrahim asked to build all seven suggested features tonight, one PR each: citation export, term translation, Library, Compare, citation network, research assistant chat and a time-saved estimate.
+**Decisions:**
+- Insights checked on the live site after PR 23: 4 connections, 4 transferable methods and 4 gaps for "vibration sensors for structural damage", all cited.
+- Citation export (F9): APA 7, IEEE, Vancouver and BibTeX, built in the browser from the paper record only. Volume and pages are not in the record, so they are left out and the panel says so. Copy or download (.txt, .bib).
+**Changes:** see each PR.
+**Open questions / next steps:** the remaining features, in order.
+
 ## Session 11: Insights, Analytics and About pages (2026-12-19)
 
 **Goal:** Ibrahim asked to build the Insights, Analytics and About pages, and for ideas for new features.

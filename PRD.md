@@ -92,7 +92,7 @@ Research, however, is split up by discipline. Each field has its own journals, d
 | F6 | **Source-backed answers (RAG)** | Generate the overall answer only from retrieved sources, with inline citations for each claim. | Must |
 | F7 | **Terminology translation** | Explain a technical term from one field in the language of another field. | Should |
 | F8 | **Interdisciplinary insight discovery** | Show how methods or results from one field could solve problems in another, and highlight unexplored gaps. Built: the Insights page, from up to 12 top papers across fields, with every item cited. | Should |
-| F9 | **Citation generation** | Export references in IEEE, APA, Vancouver, BibTeX and other common formats. | Should |
+| F9 | **Citation generation** | Export references in IEEE, APA, Vancouver, BibTeX and other common formats. Built: APA, IEEE, Vancouver and BibTeX on the Paper page. | Should |
 | F10 | **Research assistant chat** | Multi-turn chat that answers only from the papers in the current results or library, with inline citations. | Could |
 
 ### Paper metrics, reviews and analytics
