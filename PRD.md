@@ -201,7 +201,7 @@ flowchart TD
 | Layer | Choice (MVP) | Notes |
 |---|---|---|
 | Languages | Python 3.10+ (backend), TypeScript (frontend) | |
-| LLM | Hosted LLM via API (e.g. Claude or Groq-hosted open models) | Behind a thin wrapper so the provider can be swapped. |
+| LLM | Claude Opus 5.5 via the Anthropic API (`anthropic` Python SDK) | Behind a thin wrapper so the provider can be swapped. |
 | Orchestration | Plain Python agent loop, optionally LangChain or LlamaIndex | Keep it simple for the hackathon. |
 | Embeddings | Sentence-transformers or provider embedding API | |
 | Vector DB | ChromaDB (local) | FAISS or Qdrant as alternatives. |
@@ -258,7 +258,7 @@ The project description asks us to evaluate on the first five dimensions; the la
 
 ## 14. Open questions
 
-1. Which LLM provider will we use for the demo, given cost and API key availability?
+1. ~~Which LLM provider will we use for the demo?~~ Decided 2026-12-19: Claude (Claude Opus 5.5 via the Anthropic API).
 2. Will we get IEEE Xplore API access in time, or demo without it?
 3. Which 3 to 5 demo questions best show the cross-disciplinary value to the judges?
 4. Which stretch pages matter most for the demo: Analytics dashboard, Citation network, Compare, Library or Research assistant?

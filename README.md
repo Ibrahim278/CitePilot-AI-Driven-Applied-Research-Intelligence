@@ -224,6 +224,8 @@ QuillVerge/
 
 ## Roadmap
 
+The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
+
 **MVP (hackathon)**
 
 - [x] Project setup, PRD and README

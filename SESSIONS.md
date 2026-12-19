@@ -15,6 +15,13 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 2: Development roadmap (2026-12-19)
+
+**Goal:** Plan the build from now until the submission deadline (Sunday 20 December, 11:59 PM PKT).
+**Decisions:** Added [ROADMAP.md](ROADMAP.md): times in Toronto time with PKT alongside. Scaffold Friday night, build and deploy every Must feature by 11:00 PM Saturday, feature freeze at 9:30 AM Sunday, submit by 1:15 PM Sunday (11:15 PM PKT). Ibrahim chose Claude for the LLM (Claude Opus 5.5 via the `anthropic` SDK). He also confirmed local sentence-transformers embeddings, Vercel (frontend) and Render (backend) for hosting, and three demo questions from the PRD user stories.
+**Changes:** ROADMAP.md, README roadmap link, this entry.
+**Open questions / next steps:** Scaffold the FastAPI and React apps.
+
 ## Session 1: Project kickoff, docs and repo setup (2026-12-16)
 
 **Goal:** Turn the project idea into a written plan and a starter repository for the Pak Angels Hackathon.
