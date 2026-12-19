@@ -8,3 +8,6 @@ export const FIELD_COLORS: Record<Discipline, string> = {
   health_care: '#d6336c',
   other: '#adb5bd',
 }
+
+/** Categorical slots in fixed order (validated palette). Paper n always gets slot n. */
+export const SERIES_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600']

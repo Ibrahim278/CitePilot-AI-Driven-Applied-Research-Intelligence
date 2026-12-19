@@ -98,3 +98,14 @@ class TermTranslation(AIContent):
     to_field: str
     terms: list[TermExplanation]
     based_on: str = "abstract"
+
+
+class CompareRequest(BaseModel):
+    paper_ids: list[str] = Field(min_length=2, max_length=4)
+
+
+class Comparison(AIContent):
+    """AI summary of how 2 to 4 papers differ (F21). [n] markers match `citations`."""
+
+    text: str
+    citations: list[Citation]

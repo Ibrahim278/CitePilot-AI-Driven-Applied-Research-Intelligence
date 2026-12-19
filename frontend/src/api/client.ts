@@ -3,6 +3,7 @@
 import type {
   AIReview,
   Answer,
+  Comparison,
   Insights,
   Discipline,
   PaperSummary,
@@ -126,3 +127,6 @@ export function getTerms(id: string, to: Discipline, term?: string): Promise<Ter
   if (term) qs.set('term', term)
   return apiGet<TermTranslation>(`/papers/${paperPath(id)}/terms?${qs.toString()}`)
 }
+
+export const postCompare = (paperIds: string[]): Promise<Comparison> =>
+  apiPost<Comparison>('/compare', { paper_ids: paperIds })

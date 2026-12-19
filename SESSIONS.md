@@ -23,7 +23,8 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 - Citation export (F9): APA 7, IEEE, Vancouver and BibTeX, built in the browser from the paper record only. Volume and pages are not in the record, so they are left out and the panel says so. Copy or download (.txt, .bib). PR 24.
 - Ibrahim chose to let Claude merge each feature PR once its tests pass.
 - Term translation (F7): `GET /papers/{id}/terms?to=<field>&term=` on the Paper page. With no term, Claude picks up to 5 key terms, and any term that is not in the title or abstract is dropped. Each term gets a meaning, an explanation for the reader's field and that field's own words for it (left empty when there are none). It runs only when the user clicks Explain, to save AI calls. PR 25.
-- Library (F23): collections and notes in browser localStorage (`quillverge.library.v1`), like search history, so there are no accounts and no server storage. Each saved paper keeps its record and metrics. You save from a result card or the Paper page, and you can create, rename and delete collections and export a collection's citations in any of the four styles.
+- Library (F23): collections and notes in browser localStorage (`quillverge.library.v1`), like search history, so there are no accounts and no server storage. Each saved paper keeps its record and metrics. You save from a result card or the Paper page, and you can create, rename and delete collections and export a collection's citations in any of the four styles. PR 26.
+- Compare (F21): `/compare?ids=...` takes 2 to 4 papers, picked from the Library. It shows a metrics table with each number's source, an overlaid citations-per-year chart (OpenAlex only, PNG export) and a cited AI comparison from `POST /compare`, which must cite at least two of the papers or it is not shown.
 **Changes:** see each PR.
 **Open questions / next steps:** the remaining features, in order.
 

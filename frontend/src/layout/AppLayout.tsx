@@ -7,6 +7,7 @@ const NAV = [
   { to: '/results', label: 'Results' },
   { to: '/history', label: 'History' },
   { to: '/library', label: 'Library' },
+  { to: '/compare', label: 'Compare' },
   { to: '/insights', label: 'Insights' },
   { to: '/analytics', label: 'Analytics' },
   { to: '/about', label: 'About' },

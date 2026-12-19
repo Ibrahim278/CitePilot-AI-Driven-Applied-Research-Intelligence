@@ -99,6 +99,7 @@ export default function LibraryPage() {
   const collections = useLibrary()
   const [params, setParams] = useSearchParams()
   const [newName, setNewName] = useState('')
+  const [picked, setPicked] = useState<string[]>([])
   const current = collections.find((c) => c.id === params.get('c')) ?? collections[0]
   const select = (id: string) => setParams({ c: id }, { replace: true })
 
@@ -158,13 +159,37 @@ export default function LibraryPage() {
             </p>
           ) : (
             <>
-              <ul className="mt-4 space-y-3">
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+                <span className="text-gray-600">Tick 2 to 4 papers to compare them.</span>
+                {picked.length >= 2 ? (
+                  <Link
+                    to={`/compare?${picked.map((id) => `ids=${encodeURIComponent(id)}`).join('&')}`}
+                    className="rounded-md bg-brand-600 px-3 py-1 font-medium text-white"
+                  >
+                    Compare {picked.length} papers
+                  </Link>
+                ) : (
+                  <span className="rounded-md bg-gray-200 px-3 py-1 text-gray-500">Compare</span>
+                )}
+              </div>
+              <ul className="mt-3 space-y-3">
                 {current.papers.map((item) => {
                   const { paper, metrics } = item.result
                   return (
                     <li key={paper.id} className="rounded-xl border border-gray-200 bg-white p-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="min-w-0">
+                        <div className="flex min-w-0 gap-3">
+                          <input
+                            type="checkbox"
+                            aria-label={`Pick "${paper.title}" to compare`}
+                            className="mt-1"
+                            checked={picked.includes(paper.id)}
+                            disabled={!picked.includes(paper.id) && picked.length >= 4}
+                            onChange={() =>
+                              setPicked((p) => (p.includes(paper.id) ? p.filter((x) => x !== paper.id) : [...p, paper.id]))
+                            }
+                          />
+                          <div className="min-w-0">
                           <div className="flex flex-wrap gap-1.5">
                             {paper.disciplines.map((d) => (
                               <DisciplineBadge key={d} discipline={d} />
@@ -180,6 +205,7 @@ export default function LibraryPage() {
                             {[paper.year, paper.venue].filter(Boolean).join(' · ')} · <CitationCount metrics={metrics} /> ·
                             saved {formatFetched(item.addedAt)}
                           </p>
+                          </div>
                         </div>
                         <button
                           type="button"

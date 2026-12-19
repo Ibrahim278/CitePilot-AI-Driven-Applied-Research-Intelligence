@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.api.answer import router as answer_router
+from app.api.compare import router as compare_router
 from app.api.health import router as health_router
 from app.api.insights import router as insights_router
 from app.api.papers import router as papers_router
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
     app.include_router(papers_router)
     app.include_router(answer_router)
     app.include_router(insights_router)
+    app.include_router(compare_router)
     return app
 
 

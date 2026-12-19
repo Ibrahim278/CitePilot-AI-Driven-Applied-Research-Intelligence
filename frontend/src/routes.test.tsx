@@ -472,3 +472,37 @@ test('papers can be saved to the library, noted, organised and exported', async 
   fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }))
   expect(within(screen.getByRole('list', { name: 'Collections' })).queryByText('Thesis')).not.toBeInTheDocument()
 })
+
+test('compare page shows metrics side by side, trends and a cited AI comparison', async () => {
+  saveSearch({ q: 'bridge sensors', limit: 60 }, twoFields)
+  renderAt('/results?q=bridge%20sensors')
+  await screen.findAllByRole('button', { name: '☆ Save' })
+  // A paper in two fields shows up twice, so click whichever is still unsaved.
+  while (screen.queryAllByRole('button', { name: '☆ Save' }).length) fireEvent.click(screen.getAllByRole('button', { name: '☆ Save' })[0])
+  cleanup()
+
+  renderAt('/library')
+  fireEvent.click(screen.getByLabelText(`Pick "${bridge.paper.title}" to compare`))
+  fireEvent.click(screen.getByLabelText(`Pick "${fracture.paper.title}" to compare`))
+  const link = screen.getByRole('link', { name: 'Compare 2 papers' })
+  const href = link.getAttribute('href') ?? ''
+  cleanup()
+
+  const comparison = {
+    ai_generated: true,
+    model: 'claude-opus-5-5',
+    generated_at: '2026-12-19T21:00:00Z',
+    text: 'One watches bridges [1]; the other watches bones [2].',
+    citations: insights.citations,
+  }
+  const { fetchMock } = renderAt(href, (url) =>
+    url.endsWith('/compare') ? json(comparison) : url.includes('pmid') ? json(fracture) : json(bridge),
+  )
+  expect(await screen.findByText(/the other watches bones/)).toBeInTheDocument()
+  const table = screen.getByRole('table')
+  expect(within(table).getByText('42')).toBeInTheDocument()
+  expect(within(table).getByText('Not reported')).toBeInTheDocument() // the PubMed paper has no counts
+  expect(within(screen.getByRole('region', { name: 'AI comparison' })).getByText('AI-generated')).toBeInTheDocument()
+  const post = fetchMock.mock.calls.find((c) => String(c[0]).endsWith('/compare'))
+  expect(JSON.parse(String(post?.[1]?.body))).toEqual({ paper_ids: [bridge.paper.id, fracture.paper.id] })
+})

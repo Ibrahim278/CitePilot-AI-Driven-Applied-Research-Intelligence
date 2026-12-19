@@ -1,5 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { Discipline, ReviewIn } from '../types'
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { Discipline, ReviewIn, SearchResult } from '../types'
 import {
   ApiError,
   getAiReview,
@@ -10,6 +10,7 @@ import {
   getSummary,
   getTerms,
   postAnswer,
+  postCompare,
   postInsights,
   postReview,
   searchPapers,
@@ -136,6 +137,29 @@ export function useTerms(id: string, to: Discipline, term: string, enabled: bool
     queryKey: ['terms', id, to, term],
     queryFn: () => getTerms(id, to, term || undefined),
     enabled: enabled && id.length > 0,
+    staleTime: Infinity,
+    retry: retryUnlessClientError,
+  })
+}
+
+/** Several papers at once. `saved` (from the Library) shows at once while fresh data loads. */
+export function usePapers(ids: string[], saved: Map<string, SearchResult>) {
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ['paper', id],
+      queryFn: () => getPaper(id),
+      staleTime: 10 * 60 * 1000,
+      placeholderData: saved.get(id),
+    })),
+  })
+}
+
+/** AI summary of differences between 2 to 4 papers (F21). */
+export function useComparison(paperIds: string[]) {
+  return useQuery({
+    queryKey: ['compare', paperIds],
+    queryFn: () => postCompare(paperIds),
+    enabled: paperIds.length >= 2,
     staleTime: Infinity,
     retry: retryUnlessClientError,
   })
