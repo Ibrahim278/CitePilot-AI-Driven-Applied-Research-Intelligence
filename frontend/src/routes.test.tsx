@@ -418,3 +418,31 @@ test('about page explains sources, metrics and AI labels', () => {
   expect(screen.getByRole('link', { name: 'OpenAlex' })).toHaveAttribute('href', 'https://openalex.org')
   expect(screen.getByText(/never added together/)).toBeInTheDocument()
 })
+
+test('paper page explains terms for another field and offers citations', async () => {
+  const { fetchMock } = renderAt('/papers/doi%3A10.1000%2Fbridge', (url) =>
+    url.includes('/terms?')
+      ? json({
+          ai_generated: true,
+          model: 'claude-opus-5-5',
+          generated_at: '2026-12-19T21:00:00Z',
+          paper_id: bridge.paper.id,
+          to_field: 'mechanical',
+          terms: [{ term: 'strain gauges', meaning: 'Sensors that measure stretch.', equivalents: ['extensometer'], analogy: 'Like a load cell.' }],
+          based_on: 'abstract',
+        })
+      : url.includes('/papers/') && !url.match(/\/(summary|reviews|ai-review|public-reviews)$/)
+        ? json(bridge)
+        : json({}, 404),
+  )
+  const box = await screen.findByRole('region', { name: 'Explain terms' })
+  expect(within(box).getByRole('combobox')).toHaveValue('mechanical') // first field the paper is not in
+  expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('/terms'))).toBe(false) // only on request
+  fireEvent.click(within(box).getByRole('button', { name: 'Explain' }))
+  expect(await within(box).findByText('strain gauges')).toBeInTheDocument()
+  expect(within(box).getByText(/Your field may call it: extensometer/)).toBeInTheDocument()
+  expect(within(box).getByText('AI-generated')).toBeInTheDocument()
+  const cite = screen.getByRole('region', { name: 'Cite this paper' })
+  fireEvent.click(within(cite).getByRole('button', { name: 'BibTeX' }))
+  expect(within(cite).getByLabelText('Formatted citation')).toHaveTextContent('@article{khan2020fibre')
+})

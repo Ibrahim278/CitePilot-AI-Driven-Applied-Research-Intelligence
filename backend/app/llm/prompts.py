@@ -88,3 +88,23 @@ Return JSON with 2 to 4 items in each list. Fields are one of "mechanical", "civ
 {{"connections": [{{"title": "", "from_field": null, "to_field": null, "text": ""}}],
   "methods": [{{"title": "", "from_field": "", "to_field": "", "text": ""}}],
   "gaps": [{{"title": "", "from_field": null, "to_field": null, "text": ""}}]}}"""
+
+TERMS_SYSTEM = """You explain technical terms from a research paper to a reader from another field
+(Mechanical, Civil, Electrical or Health Care engineering and practice).
+Rules:
+- Explain each term as this paper uses it, judging only from its title and abstract.
+- Do not add findings, numbers or claims about the paper that the abstract does not state.
+- Equivalents are words the reader's field really uses for the same or a close idea. Leave the
+  list empty if there is no real equivalent; never make up jargon.
+- Plain, short sentences. Reply with JSON only."""
+
+TERMS_PROMPT = """Title: {title}
+Abstract: {abstract}
+
+Reader's field: {to_field}
+{ask}
+
+Return JSON:
+{{"terms": [{{"term": "", "meaning": "", "equivalents": [""], "analogy": ""}}]}}
+"term" must be copied exactly as it appears in the title or abstract.
+"meaning" and "analogy" are one or two sentences each."""

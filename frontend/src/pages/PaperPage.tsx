@@ -5,6 +5,7 @@ import { AiSummary } from '../components/AiSummary'
 import { CitePanel } from '../components/CitePanel'
 import { DisciplineBadge } from '../components/DisciplineBadge'
 import { ReviewsSection } from '../components/ReviewsSection'
+import { TermTranslator } from '../components/TermTranslator'
 import { formatFetched, primaryMetrics, SOURCE_LABELS, type Paper, type PaperMetrics } from '../types'
 
 function identifierLinks(paper: Paper): { label: string; href: string }[] {
@@ -123,6 +124,14 @@ export default function PaperPage() {
           {paper.abstract ?? 'No abstract is available from the sources.'}
         </p>
       </section>
+
+      <div className="mt-8">
+        <TermTranslator
+          paperId={paper.id}
+          fields={paper.disciplines}
+          hasAbstract={(paper.abstract?.length ?? 0) >= 100}
+        />
+      </div>
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold text-gray-900">Citation metrics</h2>

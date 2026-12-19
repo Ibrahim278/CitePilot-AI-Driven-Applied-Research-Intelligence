@@ -16,6 +16,8 @@ from app.schemas.ai import (
     Insights,
     InsightsRequest,
     PaperSummary,
+    TermExplanation,
+    TermTranslation,
 )
 from app.schemas.reviews import PublicReview, PublicReviews, Review, ReviewIn, ReviewSummary
 from app.schemas.search import QueryExpansion, SearchResponse, SearchResult, SourceStatus
@@ -34,6 +36,8 @@ __all__ = [
     "Insights",
     "InsightsRequest",
     "PaperSummary",
+    "TermExplanation",
+    "TermTranslation",
     "QueryExpansion",
     "Author",
     "Discipline",

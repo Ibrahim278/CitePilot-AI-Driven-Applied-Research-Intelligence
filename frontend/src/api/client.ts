@@ -12,6 +12,7 @@ import type {
   SearchResponse,
   SearchResult,
   SortBy,
+  TermTranslation,
 } from '../types'
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
@@ -119,3 +120,9 @@ export const getPublicReviews = (id: string): Promise<PublicReviews> =>
 
 export const postInsights = (q: string, paperIds: string[]): Promise<Insights> =>
   apiPost<Insights>('/insights', { q, paper_ids: paperIds })
+
+export function getTerms(id: string, to: Discipline, term?: string): Promise<TermTranslation> {
+  const qs = new URLSearchParams({ to })
+  if (term) qs.set('term', term)
+  return apiGet<TermTranslation>(`/papers/${paperPath(id)}/terms?${qs.toString()}`)
+}

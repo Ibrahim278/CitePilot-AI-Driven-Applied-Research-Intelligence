@@ -82,3 +82,19 @@ class Insights(AIContent):
     methods: list[InsightItem]
     gaps: list[InsightItem]
     citations: list[Citation]
+
+
+class TermExplanation(BaseModel):
+    term: str = Field(description="The term as it appears in the paper.")
+    meaning: str = Field(description="Plain-language meaning, as the paper uses it.")
+    equivalents: list[str] = Field(default_factory=list, description="Words the target field uses for the same idea.")
+    analogy: str = Field(description="How a reader from the target field can think of it.")
+
+
+class TermTranslation(AIContent):
+    """Terms from one paper explained in the words of another field (F7)."""
+
+    paper_id: str
+    to_field: str
+    terms: list[TermExplanation]
+    based_on: str = "abstract"
