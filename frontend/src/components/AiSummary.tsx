@@ -22,7 +22,7 @@ export function AiSummary({ paperId, hasAbstract }: { paperId: string; hasAbstra
       ) : isPending ? (
         <p className="mt-2 text-sm text-gray-500">Summarising the abstract…</p>
       ) : isError ? (
-        <p className="mt-2 text-sm text-gray-600">No AI summary: {error.message}</p>
+        <p className="mt-2 text-sm text-gray-600">{error.message}</p>
       ) : (
         <>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2">

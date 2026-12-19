@@ -50,7 +50,7 @@ export function AiAnswerPanel({ question, paperIds }: { question: string; paperI
         <AiLabel model={data?.model} generatedAt={data?.generated_at} />
       </div>
       {isPending && <p className="mt-3 text-sm text-gray-500">Reading the top papers and writing a cited answer…</p>}
-      {isError && <p className="mt-3 text-sm text-gray-600">No AI answer: {error.message}</p>}
+      {isError && <p className="mt-3 text-sm text-gray-600">{error.message}</p>}
       {data && (
         <>
           <div className="mt-3 space-y-3 text-sm leading-relaxed text-gray-800">

@@ -266,4 +266,4 @@ def test_search_survives_llm_failure(client, monkeypatch, llm_on):
     assert resp.json()["expansion"] is None and resp.json()["results"]
     ids = [r["paper"]["id"] for r in resp.json()["results"][:2]]
     failed = client.post("/answer", json={"q": "How?", "paper_ids": ids})
-    assert failed.status_code == 502 and "AI request failed" in failed.json()["detail"]
+    assert failed.status_code == 502 and failed.json()["detail"].startswith("AI is unavailable")
