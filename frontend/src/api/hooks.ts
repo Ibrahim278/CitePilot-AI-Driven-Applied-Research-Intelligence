@@ -5,6 +5,7 @@ import {
   getAiReview,
   getHealth,
   getPaper,
+  getPublicReviews,
   getReviews,
   getSummary,
   postAnswer,
@@ -79,5 +80,15 @@ export function useAiReview(id: string, enabled = true) {
     enabled: enabled && id.length > 0,
     staleTime: Infinity,
     retry: retryUnlessClientError,
+  })
+}
+
+export function usePublicReviews(id: string) {
+  return useQuery({
+    queryKey: ['public-reviews', id],
+    queryFn: () => getPublicReviews(id),
+    enabled: id.length > 0,
+    staleTime: Infinity,
+    retry: false,
   })
 }

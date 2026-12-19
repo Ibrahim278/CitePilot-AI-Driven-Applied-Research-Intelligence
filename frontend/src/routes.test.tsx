@@ -166,7 +166,9 @@ test('paper page shows details, ids and per-source metrics', async () => {
   const { fetchMock } = renderAt('/papers/doi%3A10.1000%2Fbridge', (url) =>
     url.endsWith('/summary')
       ? json(summary)
-      : url.endsWith('/reviews')
+      : url.endsWith('/public-reviews')
+        ? json({ paper_id: bridge.paper.id, sources_checked: [], fetched_at: '', reviews: [] })
+        : url.endsWith('/reviews')
         ? json({ paper_id: bridge.paper.id, average: null, count: 0, reviews: [] })
         : url.endsWith('/ai-review')
           ? json(aiReview)
@@ -214,6 +216,24 @@ test('paper page shows human reviews and the AI review apart, and posts a review
       }
       return json(reviews, 201)
     }
+    if (url.endsWith('/public-reviews'))
+      return json({
+        paper_id: bridge.paper.id,
+        sources_checked: ['crossref', 'europe_pmc'],
+        fetched_at: '2026-12-19T16:00:00Z',
+        reviews: [
+          {
+            source: 'crossref',
+            kind: 'review',
+            title: 'Reviewer #1 (Public review): Fibre optic sensors',
+            reviewers: ['Ana Ruiz'],
+            date: '2026-07-10',
+            url: 'https://doi.org/10.1000/bridge.sa1',
+            doi: '10.1000/bridge.sa1',
+            stage: 'pre-publication',
+          },
+        ],
+      })
     if (url.endsWith('/reviews')) return json(reviews)
     if (url.endsWith('/ai-review')) return json(aiReview)
     if (url.endsWith('/summary')) return json(summary)
@@ -234,7 +254,13 @@ test('paper page shows human reviews and the AI review apart, and posts a review
 
   const human = screen.getByRole('region', { name: 'Human reviews' })
   expect(within(human).queryByText('AI-generated')).not.toBeInTheDocument()
-  expect(await within(human).findByText('No reviews yet')).toBeInTheDocument()
+  expect(await within(human).findByText('No reader reviews yet')).toBeInTheDocument()
+  expect(await within(human).findByRole('link', { name: 'Peer review' })).toHaveAttribute(
+    'href',
+    'https://doi.org/10.1000/bridge.sa1',
+  )
+  expect(within(human).getByText(/by Ana Ruiz · 2026-07-10 · via Crossref/)).toBeInTheDocument()
+  expect(within(human).getByText('Reviewer #1 (Public review)')).toBeInTheDocument()
   const post = within(human).getByRole('button', { name: 'Post review' })
   expect(post).toBeDisabled()
   fireEvent.click(within(human).getByRole('radio', { name: '4 stars' }))

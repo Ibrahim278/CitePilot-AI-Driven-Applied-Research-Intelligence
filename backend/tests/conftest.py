@@ -7,7 +7,7 @@ from app.db.store import get_store
 from app.llm.client import get_llm
 from app.retrieval import rerank
 from app.retrieval.embeddings import get_embedder
-from app.reviews import ai_review
+from app.reviews import ai_review, public
 from app.sources import aggregate, arxiv, lookup, pubmed, semantic_scholar
 
 
@@ -30,7 +30,7 @@ def _reset() -> None:
     get_llm.cache_clear()
     get_embedder.cache_clear()
     get_store.cache_clear()
-    for module in (answer, expand, summarize, rerank, ai_review, lookup, aggregate):
+    for module in (answer, expand, summarize, rerank, ai_review, public, lookup, aggregate):
         module.clear_cache()
 
 

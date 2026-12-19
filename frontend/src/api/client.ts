@@ -5,6 +5,7 @@ import type {
   Answer,
   Discipline,
   PaperSummary,
+  PublicReviews,
   ReviewIn,
   ReviewSummary,
   SearchResponse,
@@ -111,3 +112,6 @@ export const postReview = (id: string, review: ReviewIn): Promise<ReviewSummary>
 
 export const getAiReview = (id: string): Promise<AIReview> =>
   apiGet<AIReview>(`/papers/${paperPath(id)}/ai-review`)
+
+export const getPublicReviews = (id: string): Promise<PublicReviews> =>
+  apiGet<PublicReviews>(`/papers/${paperPath(id)}/public-reviews`)

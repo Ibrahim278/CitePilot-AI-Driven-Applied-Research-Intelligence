@@ -11,7 +11,8 @@ from app.api.papers import load_paper
 from app.db.store import get_store
 from app.llm import LLMError
 from app.reviews.ai_review import ai_review
-from app.schemas import AIReview, Review, ReviewIn, ReviewSummary
+from app.reviews.public import public_reviews
+from app.schemas import AIReview, PublicReviews, Review, ReviewIn, ReviewSummary
 
 router = APIRouter(tags=["reviews"])
 
@@ -44,3 +45,10 @@ async def get_ai_review(paper_id: str) -> AIReview:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except LLMError as exc:
         raise llm_http_error(exc) from exc
+
+
+@router.get("/papers/{paper_id:path}/public-reviews", response_model=PublicReviews)
+async def get_public_reviews(paper_id: str) -> PublicReviews:
+    """Reviews by others that journals or preprint platforms have published, with links."""
+    result = await load_paper(paper_id)
+    return await public_reviews(result.paper)

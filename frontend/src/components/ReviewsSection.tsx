@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react'
-import { useAddReview, useAiReview, useReviews } from '../api/hooks'
-import { formatFetched, type EvidenceStrength } from '../types'
+import { useAddReview, useAiReview, usePublicReviews, useReviews } from '../api/hooks'
+import { formatFetched, type EvidenceStrength, type PublicReview } from '../types'
 import { AiLabel } from './AiLabel'
 import { Stars } from './Stars'
 
@@ -9,6 +9,65 @@ const EVIDENCE_STYLE: Record<EvidenceStrength, string> = {
   moderate: 'bg-amber-100 text-amber-800',
   weak: 'bg-red-100 text-red-800',
   unclear: 'bg-gray-100 text-gray-700',
+}
+
+const KIND_LABELS: Record<PublicReview['kind'], string> = {
+  review: 'Peer review',
+  editor_report: 'Editor assessment',
+  decision: 'Decision letter',
+  author_response: 'Author response',
+  evaluations: 'Preprint evaluations',
+}
+
+const SOURCE_NAMES: Record<PublicReview['source'], string> = {
+  crossref: 'Crossref',
+  europe_pmc: 'Europe PMC',
+}
+
+/** "Reviewer #1 (Public review): <paper title>" -> "Reviewer #1 (Public review)". Titles that only
+ * restate the paper title ('Review for "..."') give nothing extra, so they return null. */
+function reviewLabel(title: string): string | null {
+  if (/ for "/.test(title)) return null
+  const head = title.split(': ')[0]
+  return head !== title ? head : null
+}
+
+/** Reviews that journals and preprint platforms published, linked to the originals (F18). */
+function PublishedReviews({ paperId }: { paperId: string }) {
+  const { data, isPending, isError } = usePublicReviews(paperId)
+  return (
+    <div>
+      <h4 className="text-sm font-semibold text-gray-800">Published reviews by others</h4>
+      {isPending ? (
+        <p className="mt-1 text-sm text-gray-500">Checking journals and preprint platforms…</p>
+      ) : isError ? (
+        <p className="mt-1 text-sm text-gray-500">Could not check for published reviews right now.</p>
+      ) : data.reviews.length === 0 ? (
+        <p className="mt-1 text-sm text-gray-500">
+          {data.sources_checked.length > 0
+            ? `None published for this paper (checked ${data.sources_checked
+                .map((s) => SOURCE_NAMES[s as PublicReview['source']] ?? s)
+                .join(' and ')}). Most journals do not publish their peer reviews.`
+            : 'This paper has no DOI or PubMed ID, so published reviews cannot be looked up.'}
+        </p>
+      ) : (
+        <ul className="mt-2 space-y-2">
+          {data.reviews.map((r) => (
+            <li key={r.url} className="text-sm">
+              <a href={r.url} target="_blank" rel="noreferrer" className="font-medium text-brand-700 hover:underline">
+                {KIND_LABELS[r.kind]}
+              </a>
+              <span className="text-gray-500">
+                {r.reviewers.length > 0 && <> by {r.reviewers.join(', ')}</>}
+                {r.date && <> · {r.date}</>} · via {SOURCE_NAMES[r.source]}
+              </span>
+              {reviewLabel(r.title) && <p className="text-xs text-gray-500">{reviewLabel(r.title)}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 function HumanReviews({ paperId }: { paperId: string }) {
@@ -42,13 +101,20 @@ function HumanReviews({ paperId }: { paperId: string }) {
             {data.count === 1 ? 'review' : 'reviews'}
           </span>
         ) : (
-          <span className="text-sm text-gray-500">No reviews yet</span>
+          <span className="text-sm text-gray-500">No reader reviews yet</span>
         )}
       </div>
 
-      <ul className="mt-3 space-y-3">
+      <div className="mt-3 border-t border-gray-100 pt-3">
+        <PublishedReviews paperId={paperId} />
+      </div>
+
+      <h4 className="mt-4 border-t border-gray-100 pt-3 text-sm font-semibold text-gray-800">
+        Reader reviews on QuillVerge
+      </h4>
+      <ul className="mt-2 space-y-3">
         {data?.reviews.map((r) => (
-          <li key={r.id} className="border-t border-gray-100 pt-3 text-sm">
+          <li key={r.id} className="text-sm">
             <div className="flex items-center gap-2">
               <Stars value={r.rating} />
               <span className="text-xs text-gray-500">

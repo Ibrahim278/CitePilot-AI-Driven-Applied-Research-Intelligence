@@ -21,3 +21,22 @@ export interface ReviewSummary {
   count: number
   reviews: Review[]
 }
+
+/** A review by others that a journal or preprint platform published. Never AI-generated. */
+export interface PublicReview {
+  source: 'crossref' | 'europe_pmc'
+  kind: 'review' | 'editor_report' | 'decision' | 'author_response' | 'evaluations'
+  title: string
+  reviewers: string[]
+  date: string | null
+  url: string
+  doi: string | null
+  stage: string | null
+}
+
+export interface PublicReviews {
+  paper_id: string
+  reviews: PublicReview[]
+  sources_checked: string[]
+  fetched_at: string
+}
