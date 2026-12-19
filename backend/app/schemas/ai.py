@@ -109,3 +109,21 @@ class Comparison(AIContent):
 
     text: str
     citations: list[Citation]
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    paper_ids: list[str] = Field(min_length=1, max_length=12)
+    messages: list[ChatMessage] = Field(min_length=1, max_length=20, description="Oldest first; the last is the user's.")
+
+
+class ChatReply(AIContent):
+    """One assistant turn, answered only from the given papers (F10)."""
+
+    text: str = Field(description="Markdown with [n] markers that match `citations`. Numbers follow `paper_ids`.")
+    citations: list[Citation]
+    covered: bool = Field(description="False when the papers do not answer the question.")

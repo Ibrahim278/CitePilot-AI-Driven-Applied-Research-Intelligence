@@ -81,7 +81,7 @@ QuillVerge is an AI-powered, **multi-page research web app** that works across *
 | **Analytics dashboard** | For a search: papers per year by field, citation growth (OpenAlex), field mix, top authors and venues, open-access share and the most-cited papers with their source. Each chart downloads as a PNG. |
 | **Citation network** | Interactive map of papers (sized by citations, coloured by discipline) and the links between them. |
 | **Compare** | Two to four papers from your Library side by side: metrics table with sources, overlaid citation trends and a cited AI summary of the differences. |
-| **Research assistant** | Chat that answers questions using only the papers in your results or library, with inline citations. |
+| **Research assistant** | Chat about a search's top papers or a Library collection. Every answer cites the papers it uses, and it says when they don't cover the question. |
 | **Library** | Saved collections with personal notes, kept in this browser, and citation export for a whole collection. |
 | **About** | How QuillVerge works, each data source, how each metric is calculated, how AI content is labelled and where your data goes. |
 
@@ -145,10 +145,12 @@ Citation metrics already come back with every paper from `/search` and `/papers/
 | `GET /papers/{id}/public-reviews` | **Built.** Reviews by others that are already published, with links: journal peer reviews, decision letters and author responses registered in Crossref, and preprint evaluations found through Europe PMC (Sciety). Most papers have none. |
 | `GET /papers/{id}/ai-review` | **Built.** AI review from the abstract: strengths, weaknesses, limitations and an evidence rating (strong, moderate, weak, unclear). Labelled AI-generated and never mixed with human reviews. |
 | `GET /papers/{id}/terms` | **Built.** Explain the paper's key terms (or one `term`) for a reader from another field (`to`). Terms must appear in the paper. Labelled AI-generated. |
+| `POST /chat` | **Built.** Research assistant: the next reply in a conversation about up to 12 papers, answered only from their abstracts with [n] citations. Says so when the papers do not cover the question. |
 | `POST /compare` | **Built.** AI summary of how 2 to 4 papers differ, from their abstracts, with [n] citations. Must cite at least two of them. |
 | `POST /insights` | **Built.** Cross-field connections, transferable methods and research gaps from the papers whose ids you pass (2 to 12). Every item cites at least one of them; items that cite nothing are dropped. Labelled AI-generated. |
 | `POST /analytics` | *Not needed.* The Analytics page works out its statistics in the browser from the search results. |
 | `POST /network` | **Built.** Citation links (one paper cites another) and shared-reference links among up to 60 papers, from OpenAlex reference lists. |
+| `POST /chat` | **Built.** Research assistant: the next reply in a conversation about up to 12 papers, answered only from their abstracts with [n] citations. Says so when the papers do not cover the question. |
 | `POST /compare` | *Planned.* Side-by-side metrics and differences for two to four papers |
 | `GET/POST /library` | *Planned.* Saved collections and notes |
 | `POST /citations` | *Planned.* Format selected papers as IEEE, APA, Vancouver or BibTeX |
@@ -313,7 +315,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [x] Citation network map
 - [x] Compare page
 - [x] Library with collections and notes
-- [ ] Research assistant chat
+- [x] Research assistant chat
 - [ ] IEEE Xplore connector
 
 ## Acknowledgements

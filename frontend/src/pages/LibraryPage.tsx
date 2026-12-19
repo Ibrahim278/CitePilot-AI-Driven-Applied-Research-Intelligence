@@ -171,6 +171,12 @@ export default function LibraryPage() {
                 ) : (
                   <span className="rounded-md bg-gray-200 px-3 py-1 text-gray-500">Compare</span>
                 )}
+                <Link
+                  to={`/assistant?c=${encodeURIComponent(current.id)}`}
+                  className="rounded-md border border-violet-200 px-3 py-1 text-violet-800 hover:bg-violet-50"
+                >
+                  Chat about this collection
+                </Link>
               </div>
               <ul className="mt-3 space-y-3">
                 {current.papers.map((item) => {

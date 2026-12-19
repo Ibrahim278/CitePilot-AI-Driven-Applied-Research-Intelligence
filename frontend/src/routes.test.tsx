@@ -525,3 +525,30 @@ test('network page draws the papers and their OpenAlex links', async () => {
   const post = fetchMock.mock.calls.find((c) => String(c[0]).endsWith('/network'))
   expect(JSON.parse(String(post?.[1]?.body)).paper_ids).toEqual([bridge.paper.id, fracture.paper.id])
 })
+
+test('assistant chats about a search with history and citations', async () => {
+  saveSearch({ q: 'bridge sensors', limit: 60 }, twoFields)
+  let n = 0
+  const { fetchMock } = renderAt('/assistant', (url) => {
+    if (!url.endsWith('/chat')) return json({}, 404)
+    n += 1
+    return json({
+      ai_generated: true,
+      model: 'claude-opus-5-5',
+      generated_at: '2026-12-19T21:00:00Z',
+      text: n === 1 ? 'Fibre optics and accelerometers [1][2].' : 'The accelerometer study is newer [2].',
+      citations: n === 1 ? insights.citations : [insights.citations[1]],
+      covered: true,
+    })
+  })
+  expect(screen.getByRole('complementary', { name: 'Papers in this chat' })).toHaveTextContent(fracture.paper.title)
+  fireEvent.click(screen.getByRole('button', { name: 'Which methods do these papers use?' }))
+  expect(await screen.findByText(/Fibre optics and accelerometers/)).toBeInTheDocument()
+  fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'Which is newer?' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+  expect(await screen.findByText(/is newer/)).toBeInTheDocument()
+  const calls = fetchMock.mock.calls.filter((c) => String(c[0]).endsWith('/chat'))
+  const body = JSON.parse(String(calls[1][1]?.body))
+  expect(body.messages.map((m: { role: string }) => m.role)).toEqual(['user', 'assistant', 'user'])
+  expect(body.paper_ids).toEqual([bridge.paper.id, fracture.paper.id])
+})

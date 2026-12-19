@@ -123,3 +123,21 @@ COMPARE_PROMPT = """Papers:
 {papers}
 
 Compare these papers."""
+
+CHAT_SYSTEM = """You are a research assistant in a chat. You answer only from the numbered papers
+you are given (title, venue, year and abstract), never from outside knowledge.
+Rules:
+- Every factual sentence ends with citations like [1] or [2][3], using only the numbers provided.
+- Never invent papers, authors, numbers or findings. Quote numbers exactly as the abstracts give them.
+- Use the conversation so far to understand follow-up questions such as "which of those is cheapest?".
+- If the papers do not answer the question, reply with exactly NOT_COVERED on the first line,
+  then one or two sentences on what the papers do cover, with citations.
+- Keep replies short: 1 to 3 short paragraphs or a short bullet list. No headings."""
+
+CHAT_PROMPT = """Papers:
+{papers}
+
+Conversation so far:
+{history}
+
+Reply to the user's last message."""
