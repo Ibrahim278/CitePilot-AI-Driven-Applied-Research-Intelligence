@@ -17,14 +17,14 @@ _MARKER = re.compile(r"\[(\d+(?:\s*[,;–-]\s*\d+)*)\]")
 _cache: ModelCache[Answer] = ModelCache("answer", Answer)
 
 
-def format_papers(papers: list[Paper]) -> str:
+def format_papers(papers: list[Paper], max_chars: int = 3000) -> str:
     blocks = []
     for n, p in enumerate(papers, start=1):
         meta = ", ".join(str(x) for x in (p.year, p.venue) if x)
         fields = ", ".join(d.value for d in p.disciplines)
         blocks.append(
             f"[{n}] {p.title} ({meta}). Fields: {fields}.\n"
-            f"Abstract: {(p.abstract or 'No abstract available.')[:3000]}"
+            f"Abstract: {(p.abstract or 'No abstract available.')[:max_chars]}"
         )
     return "\n\n".join(blocks)
 

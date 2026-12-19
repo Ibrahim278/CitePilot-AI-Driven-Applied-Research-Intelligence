@@ -6,7 +6,7 @@
 // and stays private to the person who searched.
 
 import { useSyncExternalStore } from 'react'
-import { DISCIPLINE_LABELS, type Answer, type SearchResponse } from '../types'
+import { DISCIPLINE_LABELS, type Answer, type Insights, type SearchResponse } from '../types'
 import { searchQueryString, type SearchParams } from './client'
 
 export interface HistoryEntry {
@@ -21,12 +21,13 @@ export interface HistoryEntry {
 interface Store {
   entries: HistoryEntry[] // newest first
   answers: Record<string, Answer>
+  insights: Record<string, Insights>
 }
 
 const STORAGE_KEY = 'quillverge.history.v1'
 export const MAX_ENTRIES = 25
 
-const EMPTY: Store = { entries: [], answers: {} }
+const EMPTY: Store = { entries: [], answers: {}, insights: {} }
 let cache: Store | null = null
 const listeners = new Set<() => void>()
 
@@ -41,6 +42,7 @@ function read(): Store {
     cache = {
       entries: Array.isArray(parsed.entries) ? parsed.entries : [],
       answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
+      insights: parsed.insights && typeof parsed.insights === 'object' ? parsed.insights : {},
     }
   } catch {
     cache = EMPTY
@@ -48,13 +50,12 @@ function read(): Store {
   return cache
 }
 
-/** Drop answers whose question is no longer in the history. */
+/** Drop answers and insights whose question is no longer in the history. */
 function prune(store: Store): Store {
   const questions = new Set(store.entries.map((e) => e.params.q.trim()))
-  const answers = Object.fromEntries(
-    Object.entries(store.answers).filter(([k]) => questions.has(k.split('\n')[0])),
-  )
-  return { entries: store.entries, answers }
+  const keep = <T,>(record: Record<string, T>): Record<string, T> =>
+    Object.fromEntries(Object.entries(record).filter(([k]) => questions.has(k.split('\n')[0])))
+  return { entries: store.entries, answers: keep(store.answers), insights: keep(store.insights) }
 }
 
 function write(next: Store): void {
@@ -92,6 +93,15 @@ export function getAnswer(q: string, paperIds: string[]): Answer | undefined {
 export function saveAnswer(q: string, paperIds: string[], answer: Answer): void {
   const store = read()
   write({ ...store, answers: { ...store.answers, [answerKey(q, paperIds)]: answer } })
+}
+
+export function getInsights(q: string, paperIds: string[]): Insights | undefined {
+  return read().insights[answerKey(q, paperIds)]
+}
+
+export function saveInsights(q: string, paperIds: string[], insights: Insights): void {
+  const store = read()
+  write({ ...store, insights: { ...store.insights, [answerKey(q, paperIds)]: insights } })
 }
 
 export function removeSearch(key: string): void {

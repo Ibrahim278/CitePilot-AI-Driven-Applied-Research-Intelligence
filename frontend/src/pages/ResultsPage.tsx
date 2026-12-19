@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSearch } from '../api/hooks'
-import type { SearchParams } from '../api/client'
+import { pagePath, readSearchParams, SORTS } from '../api/searchParams'
 import { AiAnswerPanel } from '../components/AiAnswerPanel'
 import { DisciplineBadge } from '../components/DisciplineBadge'
 import { DisciplinePicker } from '../components/DisciplinePicker'
@@ -10,31 +10,9 @@ import { PaperCard } from '../components/PaperCard'
 import { SearchForm } from '../components/SearchForm'
 import { SlowHint } from '../components/SlowHint'
 import { SourceStatusBar } from '../components/SourceStatusBar'
-import { DISCIPLINE_LABELS, DISCIPLINES, formatFetched, type Discipline, type SearchResult, type SortBy } from '../types'
+import { DISCIPLINE_LABELS, DISCIPLINES, formatFetched, type Discipline, type SearchResult } from '../types'
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-
-const SORTS: { value: SortBy; label: string }[] = [
-  { value: 'relevance', label: 'Relevance' },
-  { value: 'citations', label: 'Citations' },
-  { value: 'year', label: 'Newest' },
-]
-
-const num = (v: string | null): number | undefined => (v && /^\d+$/.test(v) ? Number(v) : undefined)
-
-function readParams(params: URLSearchParams): SearchParams {
-  const sort = params.get('sort')
-  return {
-    q: params.get('q') ?? '',
-    disciplines: params.getAll('disciplines').filter((d): d is Discipline => (DISCIPLINES as string[]).includes(d)),
-    sort: SORTS.some((s) => s.value === sort) ? (sort as SortBy) : 'relevance',
-    year_from: num(params.get('year_from')),
-    year_to: num(params.get('year_to')),
-    open_access: params.get('open_access') === 'true' || undefined,
-    min_citations: num(params.get('min_citations')),
-    limit: 60,
-  }
-}
 
 function groupByField(results: SearchResult[]): [Discipline, SearchResult[]][] {
   const order: Discipline[] = [...DISCIPLINES, 'other']
@@ -55,7 +33,7 @@ function topIds(results: SearchResult[]): string[] {
 
 export default function ResultsPage() {
   const [params, setParams] = useSearchParams()
-  const search = useMemo(() => readParams(params), [params])
+  const search = useMemo(() => readSearchParams(params), [params])
   const view = params.get('view') === 'list' ? 'list' : 'fields'
   const { data, isPending, isError, error, isFetching, dataUpdatedAt, refetch } = useSearch(search)
 
@@ -220,6 +198,20 @@ export default function ResultsPage() {
             <div className="mt-4 space-y-3">
               <AiAnswerPanel question={search.q} paperIds={topIds(data.results)} />
               {data.expansion && <ExpansionTerms expansion={data.expansion} />}
+              <nav aria-label="More on this search" className="flex flex-wrap gap-2 text-sm">
+                <Link
+                  to={pagePath('/insights', search)}
+                  className="rounded-md border border-violet-200 bg-white px-3 py-1.5 text-violet-800 hover:bg-violet-50"
+                >
+                  Cross-field insights for this search
+                </Link>
+                <Link
+                  to={pagePath('/analytics', search)}
+                  className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-gray-700 hover:bg-gray-50"
+                >
+                  Analytics for this search
+                </Link>
+              </nav>
             </div>
           )}
 

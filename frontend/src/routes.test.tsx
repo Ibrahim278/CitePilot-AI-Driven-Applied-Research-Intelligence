@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { saveSearch } from './api/history'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from './routes'
-import type { AIReview, Answer, PaperSummary, ReviewSummary, SearchResponse, SearchResult } from './types'
+import type { AIReview, Answer, Insights, PaperSummary, ReviewSummary, SearchResponse, SearchResult } from './types'
 
 const bridge: SearchResult = {
   score: 0.05,
@@ -330,4 +330,91 @@ test('history entries can be removed one by one or all at once', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Yes, clear' }))
   expect(screen.getByText(/No searches yet/)).toBeInTheDocument()
   expect(localStorage.getItem('quillverge.history.v1')).toContain('"entries":[]')
+})
+
+const fracture: SearchResult = {
+  score: 0.04,
+  similarity: 0.7,
+  paper: {
+    ...bridge.paper,
+    id: 'pmid:123',
+    title: 'Accelerometers track tibial fracture healing',
+    authors: [{ name: 'Ayesha Khan', affiliation: null }, { name: 'Omar Ali', affiliation: null }],
+    year: 2022,
+    venue: 'Journal of Biomechanics',
+    abstract:
+      'We placed accelerometers on the tibia of 40 patients and measured resonance frequency as the fracture healed over twelve weeks.',
+    doi: null,
+    pubmed_id: '123',
+    disciplines: ['health_care'],
+    open_access: false,
+    sources: ['pubmed'],
+  },
+  metrics: [],
+}
+
+const twoFields: SearchResponse = { ...response, total: 2, results: [bridge, fracture] }
+
+const insights: Insights = {
+  ai_generated: true,
+  model: 'claude-opus-5-5',
+  generated_at: '2026-12-19T17:00:00Z',
+  question: 'bridge sensors',
+  connections: [{ title: 'Vibration reveals damage', from_field: 'civil', to_field: 'health_care', text: 'Both read vibration [1][2].' }],
+  methods: [{ title: 'Bone sensors for bridges', from_field: 'health_care', to_field: 'civil', text: 'Resonance tracking could help [2].' }],
+  gaps: [],
+  citations: [
+    { number: 1, paper_id: bridge.paper.id, title: bridge.paper.title, year: 2020 },
+    { number: 2, paper_id: fracture.paper.id, title: fracture.paper.title, year: 2022 },
+  ],
+}
+
+test('insights page shows labelled, cited cross-field insights for the latest search', async () => {
+  saveSearch({ q: 'bridge sensors', limit: 60 }, twoFields)
+  const { fetchMock } = renderAt('/insights', (url) => (url.endsWith('/insights') ? json(insights) : json({}, 404)))
+  expect(await screen.findByText('Vibration reveals damage')).toBeInTheDocument()
+  expect(screen.getByText('Your latest search')).toBeInTheDocument()
+  expect(screen.getAllByText('AI-generated').length).toBeGreaterThan(0)
+  const methods = screen.getByRole('region', { name: 'Transferable methods' })
+  expect(within(methods).getByText('could help')).toBeInTheDocument()
+  expect(within(methods).getByRole('link', { name: '2' })).toHaveAttribute('href', '/papers/pmid%3A123')
+  expect(screen.getByRole('region', { name: 'Research gaps' })).toHaveTextContent('None found')
+  // The papers that already carry two field tags are listed without AI.
+  expect(within(screen.getByRole('region', { name: 'Papers that already span fields' })).getByText(bridge.paper.title)).toBeInTheDocument()
+  const post = fetchMock.mock.calls.find((c) => String(c[0]).endsWith('/insights'))
+  expect(JSON.parse(String(post?.[1]?.body))).toEqual({ q: 'bridge sensors', paper_ids: [bridge.paper.id, fracture.paper.id] })
+  // Saved with the search, so reopening makes no new call.
+  cleanup()
+  const again = renderAt('/insights?q=bridge%20sensors')
+  expect(await screen.findByText('Vibration reveals damage')).toBeInTheDocument()
+  expect(again.fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('/insights'), expect.anything())
+})
+
+test('analytics page summarises the results with sources', async () => {
+  saveSearch({ q: 'bridge sensors', limit: 60 }, twoFields)
+  renderAt('/analytics?q=bridge%20sensors')
+  expect(await screen.findByRole('heading', { name: 'Analytics' })).toBeInTheDocument()
+  expect(screen.getByText('2020 to 2022')).toBeInTheDocument()
+  expect(screen.getByText('50%')).toBeInTheDocument() // one open, one closed
+  const authors = screen.getByRole('region', { name: 'Top authors' })
+  expect(within(authors).getByText('Ayesha Khan')).toBeInTheDocument()
+  const cited = screen.getByRole('region', { name: 'Most-cited papers' })
+  expect(within(cited).getByText('42')).toBeInTheDocument()
+  expect(within(cited).getByText(/OpenAlex for 1/)).toBeInTheDocument()
+  expect(screen.getAllByRole('button', { name: 'Download PNG' }).length).toBe(2)
+})
+
+test('insights and analytics ask for a search when there is none', () => {
+  renderAt('/insights')
+  expect(screen.getByText(/Search for a question first/)).toBeInTheDocument()
+  cleanup()
+  renderAt('/analytics')
+  expect(screen.getByText(/Search for a question first/)).toBeInTheDocument()
+})
+
+test('about page explains sources, metrics and AI labels', () => {
+  renderAt('/about')
+  expect(screen.getByRole('heading', { name: 'How each metric is calculated' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'OpenAlex' })).toHaveAttribute('href', 'https://openalex.org')
+  expect(screen.getByText(/never added together/)).toBeInTheDocument()
 })

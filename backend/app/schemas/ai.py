@@ -57,3 +57,28 @@ class AIReview(AIContent):
     )
     evidence_reason: str
     based_on: str = "abstract"
+
+
+class InsightsRequest(BaseModel):
+    q: str = Field(min_length=2, max_length=500)
+    paper_ids: list[str] = Field(min_length=2, max_length=12)
+
+
+class InsightItem(BaseModel):
+    """One cross-field insight. `text` carries [n] markers that match `Insights.citations`."""
+
+    title: str
+    from_field: str | None = Field(default=None, description="Field the idea comes from, if any.")
+    to_field: str | None = Field(default=None, description="Field that could use it, if any.")
+    text: str
+
+
+class Insights(AIContent):
+    """Cross-field connections, transferable methods and research gaps (F8),
+    built only from the given papers. Every item cites at least one of them."""
+
+    question: str
+    connections: list[InsightItem]
+    methods: list[InsightItem]
+    gaps: list[InsightItem]
+    citations: list[Citation]
