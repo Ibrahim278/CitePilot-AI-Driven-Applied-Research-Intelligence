@@ -148,7 +148,7 @@ Citation metrics already come back with every paper from `/search` and `/papers/
 | `POST /compare` | **Built.** AI summary of how 2 to 4 papers differ, from their abstracts, with [n] citations. Must cite at least two of them. |
 | `POST /insights` | **Built.** Cross-field connections, transferable methods and research gaps from the papers whose ids you pass (2 to 12). Every item cites at least one of them; items that cite nothing are dropped. Labelled AI-generated. |
 | `POST /analytics` | *Not needed.* The Analytics page works out its statistics in the browser from the search results. |
-| `POST /network` | *Planned.* Nodes and links for the citation network map |
+| `POST /network` | **Built.** Citation links (one paper cites another) and shared-reference links among up to 60 papers, from OpenAlex reference lists. |
 | `POST /compare` | *Planned.* Side-by-side metrics and differences for two to four papers |
 | `GET/POST /library` | *Planned.* Saved collections and notes |
 | `POST /citations` | *Planned.* Format selected papers as IEEE, APA, Vancouver or BibTeX |
@@ -310,7 +310,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 **Stretch goals**
 
 - [x] Analytics dashboard with PNG chart export
-- [ ] Citation network map
+- [x] Citation network map
 - [x] Compare page
 - [x] Library with collections and notes
 - [ ] Research assistant chat

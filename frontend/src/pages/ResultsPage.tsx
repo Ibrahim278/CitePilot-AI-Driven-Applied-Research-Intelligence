@@ -211,6 +211,12 @@ export default function ResultsPage() {
                 >
                   Analytics for this search
                 </Link>
+                <Link
+                  to={pagePath('/network', search)}
+                  className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-gray-700 hover:bg-gray-50"
+                >
+                  Citation network
+                </Link>
               </nav>
             </div>
           )}

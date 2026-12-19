@@ -10,6 +10,7 @@ const NAV = [
   { to: '/compare', label: 'Compare' },
   { to: '/insights', label: 'Insights' },
   { to: '/analytics', label: 'Analytics' },
+  { to: '/network', label: 'Network' },
   { to: '/about', label: 'About' },
 ]
 

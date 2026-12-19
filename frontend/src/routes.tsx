@@ -7,6 +7,7 @@ import HistoryPage from './pages/HistoryPage'
 import InsightsPage from './pages/InsightsPage'
 import LandingPage from './pages/LandingPage'
 import LibraryPage from './pages/LibraryPage'
+import NetworkPage from './pages/NetworkPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PaperPage from './pages/PaperPage'
 import ResultsPage from './pages/ResultsPage'
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
       { path: 'compare', element: <ComparePage /> },
       { path: 'insights', element: <InsightsPage /> },
       { path: 'analytics', element: <AnalyticsPage /> },
+      { path: 'network', element: <NetworkPage /> },
       { path: 'about', element: <AboutPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
