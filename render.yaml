@@ -11,10 +11,16 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
+      # Fewer malloc arenas keep memory near 370 MB with the embedding model loaded
+      # (free tier limit: 512 MB).
+      - key: MALLOC_ARENA_MAX
+        value: "2"
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: CORS_ORIGINS
-        sync: false
+        sync: false  # the Vercel URL, e.g. https://quillverge.vercel.app
+      - key: CORS_ORIGIN_REGEX
+        sync: false  # optional, for Vercel preview URLs
       - key: SEMANTIC_SCHOLAR_API_KEY
         sync: false
       - key: OPENALEX_EMAIL

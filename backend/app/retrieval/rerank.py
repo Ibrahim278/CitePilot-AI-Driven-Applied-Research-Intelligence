@@ -13,7 +13,7 @@ from app.schemas import SearchResult
 
 SEMANTIC_WEIGHT = 0.7
 _vectors: dict[str, np.ndarray] = {}
-MAX_CACHED = 20000
+MAX_CACHED = 10000  # about 15 MB of vectors
 
 
 def paper_text(r: SearchResult) -> str:

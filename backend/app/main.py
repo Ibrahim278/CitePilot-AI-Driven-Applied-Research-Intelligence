@@ -1,5 +1,10 @@
 """FastAPI entry point: `uvicorn app.main:app --reload`."""
 
+import asyncio
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -10,6 +15,19 @@ from app.api.papers import router as papers_router
 from app.api.reviews import router as reviews_router
 from app.api.search import router as search_router
 from app.core.config import get_settings
+from app.retrieval.embeddings import get_embedder
+
+log = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Load the embedding model in the background, so the first search is not slowed
+    by the one-time download. The server answers requests while it loads."""
+    task = asyncio.create_task(asyncio.to_thread(get_embedder)) if get_settings().semantic_rerank else None
+    yield
+    if task and not task.done():
+        task.cancel()
 
 
 def create_app() -> FastAPI:
@@ -18,10 +36,12 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=__version__,
         description="Where research fields converge.",
+        lifespan=lifespan,
     )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
+        allow_origin_regex=settings.cors_origin_regex or None,
         allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],

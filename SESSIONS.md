@@ -15,6 +15,17 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 8: Deployment prep (2026-12-19)
+
+**Goal:** Prepare the first deploy (Render backend, Vercel frontend), per the 10 PM checkpoint in ROADMAP.md.
+**Decisions:**
+- Measured memory with the embedding model loaded: it climbed to about 400 MB. One ONNX thread, batches of 16 and `MALLOC_ARENA_MAX=2` keep it near 370 MB, inside Render's 512 MB free tier. Fallback if it still runs out: `SEMANTIC_RERANK=false`.
+- The server now loads the embedding model in the background at startup, so `/health` answers at once and the first search is not slowed by the download.
+- New optional `CORS_ORIGIN_REGEX` so Vercel preview URLs can call the API.
+- Results shows a hint after 12 seconds that a sleeping free server can take up to a minute.
+- Deployment steps written up in `docs/DEPLOY.md`. Ibrahim has to connect the repo and add keys in the Render and Vercel dashboards himself.
+**Open questions / next steps:** Ibrahim deploys (Render first, then Vercel, then set `CORS_ORIGINS`). Then run the three demo questions on the live site.
+
 ## Session 7: README refresh (2026-12-19)
 
 **Goal:** Ibrahim asked to update the README after PRs 15 to 17.

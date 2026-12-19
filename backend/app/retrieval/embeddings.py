@@ -25,10 +25,11 @@ class FastEmbedEmbedder:
     def __init__(self, model_name: str) -> None:
         from fastembed import TextEmbedding  # imported lazily: loading takes a few seconds
 
-        self._model = TextEmbedding(model_name)
+        # One thread and small batches keep memory low enough for Render's 512 MB free tier.
+        self._model = TextEmbedding(model_name, threads=1)
 
     def embed(self, texts: list[str]) -> np.ndarray:
-        vectors = np.array(list(self._model.embed(texts)), dtype=np.float32)
+        vectors = np.array(list(self._model.embed(texts, batch_size=16)), dtype=np.float32)
         norms = np.linalg.norm(vectors, axis=1, keepdims=True)
         return vectors / np.where(norms == 0, 1, norms)
 
