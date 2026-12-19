@@ -4,6 +4,7 @@ import { CitationsByYearChart } from '../charts/CitationsByYearChart'
 import { AiSummary } from '../components/AiSummary'
 import { CitePanel } from '../components/CitePanel'
 import { DisciplineBadge } from '../components/DisciplineBadge'
+import { SaveButton } from '../components/SaveButton'
 import { ReviewsSection } from '../components/ReviewsSection'
 import { TermTranslator } from '../components/TermTranslator'
 import { formatFetched, primaryMetrics, SOURCE_LABELS, type Paper, type PaperMetrics } from '../types'
@@ -101,7 +102,8 @@ export default function PaperPage() {
           </>
         )}
       </p>
-      <div className="mt-3 flex flex-wrap gap-3 text-sm">
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <SaveButton result={data} />
         {identifierLinks(paper).map((l) => (
           <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="text-brand-700 underline">
             {l.label}

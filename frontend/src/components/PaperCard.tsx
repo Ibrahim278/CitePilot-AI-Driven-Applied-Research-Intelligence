@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { SOURCE_LABELS, type SearchResult } from '../types'
 import { CitationCount } from './CitationCount'
 import { DisciplineBadge } from './DisciplineBadge'
+import { SaveButton } from './SaveButton'
 
 function authorLine(names: string[]): string {
   if (names.length === 0) return 'Unknown authors'
@@ -37,6 +38,9 @@ export function PaperCard({ result }: { result: SearchResult }) {
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
         <CitationCount metrics={metrics} />
         <span>Found in {paper.sources.map((s) => SOURCE_LABELS[s]).join(', ')}</span>
+        <span className="ml-auto">
+          <SaveButton result={result} compact />
+        </span>
       </div>
     </article>
   )
