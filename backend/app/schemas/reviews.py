@@ -10,13 +10,19 @@ class ReviewIn(BaseModel):
     text: str = Field(min_length=3, max_length=2000)
     reviewer: str | None = Field(default=None, max_length=60, description="Optional display name.")
 
-    @field_validator("text", "reviewer")
+    # mode="before": strip first, so the length check sees the stripped text and
+    # a blank review gets a 422 instead of reaching the database.
+    @field_validator("text", mode="before")
     @classmethod
-    def strip(cls, v: str | None) -> str | None:
-        if v is None:
-            return None
-        v = " ".join(v.split()) if "\n" not in v else v.strip()
-        return v or None
+    def strip_text(cls, v: object) -> object:
+        return v.strip() if isinstance(v, str) else v
+
+    @field_validator("reviewer", mode="before")
+    @classmethod
+    def strip_reviewer(cls, v: object) -> object:
+        if isinstance(v, str):
+            return " ".join(v.split()) or None
+        return v
 
 
 class Review(BaseModel):

@@ -47,8 +47,13 @@ Papers:
 Answer the question with citations."""
 
 REVIEW_SYSTEM = """You are a careful, fair peer reviewer for engineering and health research.
-Judge only what the title and abstract say; you have not seen the full paper, so do not guess
-about it. Do not invent numbers, methods or results. Be specific and short. Reply with JSON only."""
+Judge only what the title and abstract say; you have not seen the full paper.
+- Do not invent numbers, methods, results, study design or setting (for example "single-centre"
+  or "narrative review") unless the abstract states it.
+- Describe the paper's aims in the abstract's own terms; do not overstate them.
+- When the abstract leaves something out, say "the abstract does not report ..." rather than
+  guessing what the paper did.
+Be specific and short. Reply with JSON only."""
 
 REVIEW_PROMPT = """Title: {title}
 Venue and year: {venue} {year}

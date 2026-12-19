@@ -116,6 +116,10 @@ def test_review_validation(client, papers_mocked):
     pid = "doi:10.1000/bridge.2020"
     assert client.post(f"/papers/{pid}/reviews", json={"rating": 6, "text": "Too many stars"}).status_code == 422
     assert client.post(f"/papers/{pid}/reviews", json={"rating": 3, "text": ""}).status_code == 422
+    assert client.post(f"/papers/{pid}/reviews", json={"rating": 3, "text": "     "}).status_code == 422
+    ok = client.post(f"/papers/{pid}/reviews", json={"rating": 3, "text": " Fine. ", "reviewer": "   "})
+    assert ok.status_code == 201 and ok.json()["reviews"][0] | {"id": 0, "created_at": ""} == {
+        "id": 0, "paper_id": pid, "rating": 3, "text": "Fine.", "reviewer": None, "created_at": ""}
     # Unknown papers cannot be reviewed.
     assert client.post("/papers/doi:10.9/none/reviews", json={"rating": 3, "text": "Hmm."}).status_code == 404
 

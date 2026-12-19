@@ -56,9 +56,14 @@ def _calls(client: httpx.AsyncClient, paper_id: str) -> dict[Source, Awaitable[S
 
 async def get_paper(paper_id: str, client: httpx.AsyncClient | None = None) -> SearchResult | None:
     """A paper seen in a recent search, or fetched from its sources. None if no source has it."""
-    seen = recall(paper_id) or _papers.get(paper_id)
+    seen = recall(paper_id)
     if seen:
+        if _papers.get(paper_id) is None:  # keep it across restarts too
+            _papers.set(paper_id, seen)
         return seen
+    stored = _papers.get(paper_id)
+    if stored:
+        return stored
     own_client = client is None
     client = client or make_client()
     try:
