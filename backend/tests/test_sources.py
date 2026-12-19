@@ -82,6 +82,8 @@ async def test_semantic_scholar(mock_client):
     hits = await SemanticScholarConnector().search(mock_client, "bridge", 10)
     assert hits[0].paper.arxiv_id == "2001.00001"
     assert hits[0].metrics.influential_citation_count == 4
+    # "external" field labels are ignored, so the bridge paper is not Health Care.
+    assert Discipline.HEALTH_CARE not in hits[0].paper.disciplines
     assert hits[1].paper.id == "pmid:12345"
     assert hits[1].paper.venue is None
     assert Discipline.HEALTH_CARE in hits[1].paper.disciplines

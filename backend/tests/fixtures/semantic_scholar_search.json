@@ -12,7 +12,7 @@
       "url": "https://www.semanticscholar.org/paper/abc",
       "isOpenAccess": true,
       "fieldsOfStudy": ["Engineering"],
-      "s2FieldsOfStudy": [{"category": "Engineering", "source": "s2-fos-model"}],
+      "s2FieldsOfStudy": [{"category": "Engineering", "source": "s2-fos-model"}, {"category": "Medicine", "source": "external"}],
       "citationCount": 50,
       "influentialCitationCount": 4,
       "referenceCount": 31
@@ -28,7 +28,7 @@
       "url": "https://www.semanticscholar.org/paper/def",
       "isOpenAccess": false,
       "fieldsOfStudy": ["Medicine"],
-      "s2FieldsOfStudy": [],
+      "s2FieldsOfStudy": [{"category": "Medicine", "source": "s2-fos-model"}],
       "citationCount": 120,
       "influentialCitationCount": 9,
       "referenceCount": 20

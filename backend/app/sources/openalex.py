@@ -106,3 +106,19 @@ class OpenAlexConnector:
             raise SourceError(f"OpenAlex: {exc}") from exc
         fetched_at = datetime.now(timezone.utc)
         return [parse_work(w, fetched_at) for w in data.get("results") or [] if w.get("display_name")]
+
+    async def get(self, client: httpx.AsyncClient, key: str) -> SearchHit | None:
+        """One work by OpenAlex id ('W123'), 'doi:10.x/y' or 'pmid:123'. None if not found."""
+        params: dict[str, str] = {"select": SELECT}
+        email = get_settings().openalex_email
+        if email:
+            params["mailto"] = email
+        try:
+            resp = await client.get(f"{BASE_URL}/works/{key}", params=params)
+            if resp.status_code == 404:
+                return None
+            resp.raise_for_status()
+            work = resp.json()
+        except (httpx.HTTPError, ValueError) as exc:
+            raise SourceError(f"OpenAlex: {exc}") from exc
+        return parse_work(work, datetime.now(timezone.utc))

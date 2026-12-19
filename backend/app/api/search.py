@@ -20,6 +20,7 @@ async def search(
     year_from: int | None = None,
     year_to: int | None = None,
     open_access: bool | None = None,
+    min_citations: Annotated[int | None, Query(ge=0)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 30,
 ) -> SearchResponse:
     started = time.perf_counter()
@@ -30,6 +31,7 @@ async def search(
         year_from=year_from,
         year_to=year_to,
         open_access=open_access,
+        min_citations=min_citations,
         sort=sort,
     )
     return SearchResponse(

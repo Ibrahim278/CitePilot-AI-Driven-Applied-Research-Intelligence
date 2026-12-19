@@ -106,9 +106,9 @@ A **FastAPI** service, also in Python, that does all the heavy lifting. The fron
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /search` | **Built.** Search OpenAlex, Semantic Scholar, arXiv and PubMed in parallel, merge duplicates (DOI, arXiv ID, PubMed ID, then title), tag disciplines and rank. Filters: `disciplines`, `sources`, `year_from`, `year_to`, `open_access`; `sort` = relevance, citations or year. Citation counts stay per source. Query expansion per discipline comes with the LLM block. |
+| `GET /search` | **Built.** Search OpenAlex, Semantic Scholar, arXiv and PubMed in parallel, merge duplicates (DOI, arXiv ID, PubMed ID, then title), tag disciplines and rank. Filters: `disciplines`, `sources`, `year_from`, `year_to`, `open_access`, `min_citations`; `sort` = relevance, citations or year. Citation counts stay per source. Query expansion per discipline comes with the LLM block. |
 | `POST /answer` | Return a source-backed RAG answer with inline citations (research assistant chat) |
-| `GET /papers/{id}` | Paper details and AI summary (objective, method, results, limitations) |
+| `GET /papers/{id}` | **Built.** One paper by QuillVerge id (`doi:…`, `arxiv:…`, `pmid:…`), with per-source metrics. Papers seen in a recent search load instantly. AI summary comes with the LLM block. |
 | `GET /papers/{id}/metrics` | Citation count, influential citations, references, citations per year, field-normalised impact |
 | `GET /papers/{id}/citing` | Papers that cite this one, with their disciplines (for interdisciplinary reach) |
 | `GET /papers/{id}/reviews` | Human reviews: user ratings and reviews, plus public peer reviews where available |
@@ -238,7 +238,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [x] Search connectors (arXiv, Semantic Scholar, PubMed, OpenAlex) and `GET /search`
 - [ ] Vector DB and cross-domain semantic search
 - [ ] Summaries and RAG answers with citations
-- [ ] Multi-page React app: Search, Results and Paper details pages
+- [x] Multi-page React app: Search, Results and Paper details pages
 - [ ] Citation metrics and citations-per-year charts
 - [ ] Terminology translation and insight discovery
 - [ ] Human and AI reviews

@@ -83,13 +83,18 @@ class ArxivConnector:
             hits = await self._fetch(client, _query(query, "OR"), limit)
         return hits
 
-    async def _fetch(self, client: httpx.AsyncClient, search_query: str, limit: int) -> list[SearchHit]:
-        params: dict[str, str | int] = {
-            "search_query": search_query,
-            "start": 0,
-            "max_results": min(limit, 100),
-            "sortBy": "relevance",
-        }
+    async def get(self, client: httpx.AsyncClient, arxiv_id: str) -> SearchHit | None:
+        hits = await self._fetch(client, None, 1, id_list=arxiv_id)
+        return hits[0] if hits else None
+
+    async def _fetch(
+        self, client: httpx.AsyncClient, search_query: str | None, limit: int, id_list: str | None = None
+    ) -> list[SearchHit]:
+        params: dict[str, str | int] = {"start": 0, "max_results": min(limit, 100)}
+        if search_query:
+            params |= {"search_query": search_query, "sortBy": "relevance"}
+        if id_list:
+            params["id_list"] = id_list
         await _limiter.wait()
         try:
             resp = await client.get(BASE_URL, params=params)

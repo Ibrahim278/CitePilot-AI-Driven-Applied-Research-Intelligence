@@ -95,6 +95,19 @@ class PubMedConnector:
             params["api_key"] = key
         return params
 
+    async def get(self, client: httpx.AsyncClient, pmid: str) -> SearchHit | None:
+        await _limiter.wait()
+        try:
+            resp = await client.get(
+                f"{BASE_URL}/efetch.fcgi",
+                params={**self._base_params(), "id": pmid, "retmode": "xml"},
+            )
+            resp.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise SourceError(f"PubMed: {exc}") from exc
+        hits = parse_articles(resp.text)
+        return hits[0] if hits else None
+
     async def search(self, client: httpx.AsyncClient, query: str, limit: int) -> list[SearchHit]:
         try:
             await _limiter.wait()

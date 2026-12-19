@@ -28,9 +28,13 @@ RETRY_DELAY = 1.5
 
 
 def _field_labels(item: dict[str, Any]) -> list[str]:
-    labels = list(item.get("fieldsOfStudy") or [])
-    labels += [f.get("category", "") for f in item.get("s2FieldsOfStudy") or []]
-    return labels
+    """Only the S2 classifier's labels. The "external" ones tag every PubMed-indexed
+    paper (even bridge engineering in the journal Sensors) as Medicine."""
+    return [
+        f.get("category", "")
+        for f in item.get("s2FieldsOfStudy") or []
+        if f.get("source") == "s2-fos-model"
+    ]
 
 
 def parse_paper(item: dict[str, Any], fetched_at: datetime) -> SearchHit:
@@ -70,22 +74,37 @@ def parse_paper(item: dict[str, Any], fetched_at: datetime) -> SearchHit:
 class SemanticScholarConnector:
     source = Source.SEMANTIC_SCHOLAR
 
-    async def search(self, client: httpx.AsyncClient, query: str, limit: int) -> list[SearchHit]:
-        headers = {}
+    @staticmethod
+    def _headers() -> dict[str, str]:
         key = get_settings().semantic_scholar_api_key
-        if key:
-            headers["x-api-key"] = key
+        return {"x-api-key": key} if key else {}
+
+    async def _get(self, client: httpx.AsyncClient, url: str, params: dict[str, str | int]) -> httpx.Response:
+        for attempt in range(RETRIES + 1):
+            await _limiter.wait()
+            resp = await client.get(url, params=params, headers=self._headers())
+            if resp.status_code != 429:
+                return resp
+            if attempt < RETRIES:
+                await asyncio.sleep(RETRY_DELAY * (attempt + 1))
+        raise SourceError("Semantic Scholar: rate limited (HTTP 429)")
+
+    async def get(self, client: httpx.AsyncClient, key: str) -> SearchHit | None:
+        """One paper by S2 id, or 'DOI:...', 'ARXIV:...', 'PMID:...'. None if not found."""
+        try:
+            resp = await self._get(client, f"{BASE_URL}/paper/{key}", {"fields": FIELDS})
+            if resp.status_code == 404:
+                return None
+            resp.raise_for_status()
+            item = resp.json()
+        except (httpx.HTTPError, ValueError) as exc:
+            raise SourceError(f"Semantic Scholar: {exc}") from exc
+        return parse_paper(item, datetime.now(timezone.utc)) if item.get("title") else None
+
+    async def search(self, client: httpx.AsyncClient, query: str, limit: int) -> list[SearchHit]:
         params: dict[str, str | int] = {"query": query, "limit": min(limit, 100), "fields": FIELDS}
         try:
-            for attempt in range(RETRIES + 1):
-                await _limiter.wait()
-                resp = await client.get(f"{BASE_URL}/paper/search", params=params, headers=headers)
-                if resp.status_code != 429:
-                    break
-                if attempt < RETRIES:
-                    await asyncio.sleep(RETRY_DELAY * (attempt + 1))
-            else:
-                raise SourceError("Semantic Scholar: rate limited (HTTP 429)")
+            resp = await self._get(client, f"{BASE_URL}/paper/search", params)
             resp.raise_for_status()
             data = resp.json()
         except (httpx.HTTPError, ValueError) as exc:

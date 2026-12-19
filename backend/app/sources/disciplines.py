@@ -69,11 +69,11 @@ def from_fields(labels: list[str]) -> set[Discipline]:
     return {FIELD_MAP[label.lower()] for label in labels if label and label.lower() in FIELD_MAP}
 
 
-def from_text(title: str, abstract: str | None, min_hits: int = 2) -> set[Discipline]:
-    """Keyword rules. A title match counts double, so one strong title word is enough."""
+def from_text(title: str, abstract: str | None, min_hits: int = 3) -> set[Discipline]:
+    """Keyword rules. One title match is enough; the abstract alone needs three."""
     found: set[Discipline] = set()
     for d, pattern in _PATTERNS.items():
-        hits = 2 * len(pattern.findall(title)) + len(pattern.findall(abstract or ""))
+        hits = 3 * len(pattern.findall(title)) + len(pattern.findall(abstract or ""))
         if hits >= min_hits:
             found.add(d)
     return found

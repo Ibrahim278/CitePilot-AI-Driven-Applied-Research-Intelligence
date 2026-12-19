@@ -37,10 +37,25 @@ class SortBy(str, Enum):
 
 
 _cache: dict[tuple, tuple[float, list[SearchResult], list[SourceStatus]]] = {}
+# Every paper seen in a search, by id, so Paper details opens instantly.
+_papers: dict[str, SearchResult] = {}
+MAX_REMEMBERED = 5000
 
 
 def clear_cache() -> None:
     _cache.clear()
+    _papers.clear()
+
+
+def remember(results: list[SearchResult]) -> None:
+    for r in results:
+        _papers[r.paper.id] = r
+    while len(_papers) > MAX_REMEMBERED:
+        _papers.pop(next(iter(_papers)))
+
+
+def recall(paper_id: str) -> SearchResult | None:
+    return _papers.get(paper_id)
 
 
 # ---------------------------------------------------------------- merging
@@ -162,6 +177,7 @@ def filter_and_sort(
     year_from: int | None = None,
     year_to: int | None = None,
     open_access: bool | None = None,
+    min_citations: int | None = None,
     sort: SortBy = SortBy.RELEVANCE,
 ) -> list[SearchResult]:
     wanted = set(disciplines)
@@ -172,6 +188,7 @@ def filter_and_sort(
         and (year_from is None or (r.paper.year or 0) >= year_from)
         and (year_to is None or (r.paper.year or 9999) <= year_to)
         and (open_access is None or r.paper.open_access == open_access)
+        and (not min_citations or (citation_count(r)[0] or 0) >= min_citations)
     ]
     if sort is SortBy.CITATIONS:
         out.sort(key=lambda r: citation_count(r)[0] or -1, reverse=True)
@@ -219,6 +236,7 @@ async def search_sources(
     per_source = {s: hits for s, (hits, _) in zip(chosen, outcomes)}
     statuses = [status for _, status in outcomes]
     results = merge_hits(query, per_source)
+    remember(results)
     if any(st.ok for st in statuses):  # do not cache a total failure
         _cache[key] = (time.monotonic(), results, statuses)
     return results, statuses
