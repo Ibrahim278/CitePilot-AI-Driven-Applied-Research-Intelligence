@@ -64,7 +64,7 @@ const answer: Answer = {
   model: 'claude-opus-5-5',
   generated_at: '2026-12-19T16:00:00Z',
   question: 'bridge sensors',
-  text: 'Fibre optic sensors track **strain** in bridges [1].',
+  text: 'Fibre optic sensors track **strain** in bridges [1].\n\nThey detect:\n- corrosion [1]\n- cracking',
   citations: [{ number: 1, paper_id: 'doi:10.1000/bridge', title: bridge.paper.title, year: 2020 }],
 }
 
@@ -132,11 +132,12 @@ test('results page groups papers by field and labels the citation source', async
   // The AI answer is labelled, and its [1] links to the cited paper.
   const panel = await screen.findByRole('region', { name: 'AI answer' })
   expect(within(panel).getByText('AI-generated')).toBeInTheDocument()
-  expect(await within(panel).findByRole('link', { name: '1' })).toHaveAttribute(
+  expect((await within(panel).findAllByRole('link', { name: '1' }))[0]).toHaveAttribute(
     'href',
     '/papers/doi%3A10.1000%2Fbridge',
   )
   expect(within(panel).getByText('strain').tagName).toBe('STRONG')
+  expect(within(panel).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['corrosion 1', 'cracking'])
   const answerCall = fetchMock.mock.calls.find((c) => String(c[0]).endsWith('/answer'))
   expect(answerCall).toBeDefined()
   expect(JSON.parse(String(answerCall![1]!.body))).toEqual({

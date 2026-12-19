@@ -35,7 +35,9 @@ Rules:
 - If the papers do not answer the question, say what they do cover and what is missing.
 - Point out where a paper from one field (Mechanical, Civil, Electrical, Health Care) could help
   another field.
-- Write 2 to 4 short paragraphs in plain language, in Markdown, without headings."""
+- Start with the papers that answer the question most directly, and give their main findings
+  and any key numbers exactly as their abstracts state them.
+- Write 2 to 4 short paragraphs in plain language. A short bullet list is fine; no headings."""
 
 ANSWER_PROMPT = """Question: {question}
 

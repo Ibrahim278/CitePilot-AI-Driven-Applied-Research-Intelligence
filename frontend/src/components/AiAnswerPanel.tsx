@@ -40,6 +40,31 @@ function renderBold(text: string, keyBase: number): ReactNode[] {
   )
 }
 
+const BULLET = /^\s*(?:[-*•]|\d+[.)])\s+/
+
+/** Paragraphs, plus "- item" and "1. item" lists, which the model sometimes writes. */
+function renderBlocks(text: string, byNumber: Map<number, Citation>): ReactNode[] {
+  return text
+    .split(/\n\s*\n/)
+    .filter((block) => block.trim())
+    .flatMap((block, i) => {
+      const lines = block.split('\n').filter((l) => l.trim())
+      const intro = lines.filter((l) => !BULLET.test(l))
+      const items = lines.filter((l) => BULLET.test(l))
+      if (items.length === 0) return [<p key={i}>{renderParagraph(block.trim().replace(/\s*\n\s*/g, ' '), byNumber)}</p>]
+      const ordered = /^\s*\d/.test(items[0])
+      const List = ordered ? 'ol' : 'ul'
+      return [
+        ...(intro.length ? [<p key={`${i}p`}>{renderParagraph(intro.join(' ').trim(), byNumber)}</p>] : []),
+        <List key={`${i}l`} className={`${ordered ? 'list-decimal' : 'list-disc'} space-y-1 pl-5`}>
+          {items.map((item, j) => (
+            <li key={j}>{renderParagraph(item.replace(BULLET, '').trim(), byNumber)}</li>
+          ))}
+        </List>,
+      ]
+    })
+}
+
 /** Cited answer at the top of Results (F6). Only links to papers that were retrieved. */
 export function AiAnswerPanel({ question, paperIds }: { question: string; paperIds: string[] }) {
   const { data, isPending, isError, error } = useAnswer(question, paperIds)
@@ -54,12 +79,7 @@ export function AiAnswerPanel({ question, paperIds }: { question: string; paperI
       {data && (
         <>
           <div className="mt-3 space-y-3 text-sm leading-relaxed text-gray-800">
-            {data.text
-              .split(/\n\s*\n/)
-              .filter((p) => p.trim())
-              .map((p, i) => (
-                <p key={i}>{renderParagraph(p.trim(), new Map(data.citations.map((c) => [c.number, c])))}</p>
-              ))}
+            {renderBlocks(data.text, new Map(data.citations.map((c) => [c.number, c])))}
           </div>
           <ol className="mt-4 space-y-1 border-t border-violet-200 pt-3 text-xs text-gray-600">
             {data.citations.map((c) => (
