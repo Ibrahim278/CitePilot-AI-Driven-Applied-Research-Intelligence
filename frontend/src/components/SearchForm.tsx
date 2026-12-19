@@ -1,5 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router'
+import type { Discipline } from '../types'
+import { DisciplinePicker } from './DisciplinePicker'
 
 const DEMO_QUESTIONS = [
   'How can vibration sensors detect early bone fractures?',
@@ -11,15 +13,21 @@ interface Props {
   /** Larger input and button, for the landing page hero. */
   size?: 'md' | 'lg'
   showExamples?: boolean
+  /** Show the field chips so the search can start limited to some fields. */
+  showFields?: boolean
 }
 
-export function SearchForm({ size = 'md', showExamples = true }: Props) {
+export function SearchForm({ size = 'md', showExamples = true, showFields = false }: Props) {
   const [query, setQuery] = useState('')
+  const [fields, setFields] = useState<Discipline[]>([])
   const navigate = useNavigate()
 
   const search = (q: string) => {
     const trimmed = q.trim()
-    if (trimmed) navigate(`/results?q=${encodeURIComponent(trimmed)}`)
+    if (!trimmed) return
+    const qs = new URLSearchParams({ q: trimmed })
+    for (const f of fields) qs.append('disciplines', f)
+    navigate(`/results?${qs.toString().replaceAll('+', '%20')}`)
   }
 
   const onSubmit = (e: FormEvent) => {
@@ -49,6 +57,12 @@ export function SearchForm({ size = 'md', showExamples = true }: Props) {
           Search
         </button>
       </form>
+      {showFields && (
+        <div className="mt-4 flex flex-col items-center gap-2">
+          <span className="text-sm text-gray-500">Limit to fields (optional)</span>
+          <DisciplinePicker value={fields} onChange={setFields} />
+        </div>
+      )}
       {showExamples && (
         <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm">
           {DEMO_QUESTIONS.map((ex) => (

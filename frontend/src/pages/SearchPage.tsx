@@ -8,7 +8,7 @@ export default function SearchPage() {
         Ask in plain language. We search Mechanical, Civil, Electrical and Health Care at once.
       </p>
       <div className="mt-8">
-        <SearchForm />
+        <SearchForm showFields />
       </div>
     </section>
   )

@@ -15,6 +15,21 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 4: Saturday build, connectors and core pages (2026-12-19)
+
+**Goal:** Saturday's first two blocks from ROADMAP.md: source connectors with `GET /search` (M1, F1, F2, F4), then the Search, Results and Paper details pages (M4, F11, F12).
+**Decisions:**
+- Each connector returns `Paper` plus that source's own `PaperMetrics`. `/search` returns `SearchResult` (paper, list of per-source metrics, score), so citation counts from OpenAlex and Semantic Scholar are never mixed. Sorting and the "minimum citations" filter read OpenAlex first, then Semantic Scholar, and the UI names the source.
+- Duplicates merge on DOI, arXiv ID, PubMed ID, then normalised title (20+ characters). Ranking uses reciprocal rank fusion across sources plus a small bonus for query words. LLM query expansion and embedding rerank (next block) build on this.
+- Disciplines come from source field labels (OpenAlex topics, Semantic Scholar's own classifier labels, arXiv `eess`) plus keyword rules (one title hit, or three abstract hits). PubMed papers fall back to Health Care only when nothing else matches, because PubMed also indexes engineering journals such as Sensors. Semantic Scholar's "external" labels are ignored: they marked a bridge review as Medicine.
+- Responses are cached in memory for an hour. A failing source is reported in `sources` and does not fail the search. The SQLite cache comes with the metrics block.
+- `GET /papers/{id}` looks up a paper by DOI (OpenAlex + Semantic Scholar), PubMed ID (OpenAlex + PubMed), arXiv ID (arXiv + Semantic Scholar) or a source id. Papers from recent searches are served from memory.
+- Results page: filters (fields, sort, year range, minimum citations, open access) live in the URL. Two views: "By field" (default, one section per discipline; a paper can appear in more than one) and "Ranked list". Paper details: authors, venue, DOI/arXiv/PubMed links, abstract, one block of metric tiles per source with fetch time, and the OpenAlex citations-per-year bar chart (so F13 is mostly done).
+- Live check on the three demo questions: OpenAlex, arXiv and PubMed work. Keyless Semantic Scholar answered HTTP 429 almost every time, even with two retries, so a Semantic Scholar API key is needed for the demo. arXiv falls back from all words to any word when the strict query finds nothing.
+- Ibrahim asked which Semantic Scholar endpoints we use, for the key request: `/graph/v1/paper/search` and `/graph/v1/paper/{id}` now; `/paper/batch`, `/paper/{id}/citations`, `/paper/{id}/references` and maybe recommendations later.
+**Changes (PR 15):** `backend/app/sources/` (`base`, `openalex`, `semantic_scholar`, `arxiv`, `pubmed`, `disciplines`, `aggregate`, `lookup`), `schemas/search.py`, `api/search.py`, `api/papers.py`, 26 new backend tests with recorded fixtures. Frontend API client and hooks, `PaperCard`, `DisciplinePicker`, `DisciplineBadge`, `CitationCount`, `SourceStatusBar`, `CitationsByYearChart`, the three pages and 7 route tests. README.
+**Open questions / next steps:** Add `SEMANTIC_SCHOLAR_API_KEY` when it arrives. Next: LLM and semantic layer (query expansion, embedding rerank, per-paper summaries, RAG answer with AI labels).
+
 ## Session 3: FastAPI and React scaffold (2026-12-19)
 
 **Goal:** Do the Friday-night block from ROADMAP.md (milestone M0): starter backend and frontend that run, with tests.

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title>arXiv Query</title>
+  <entry>
+    <id>http://arxiv.org/abs/2001.00001v2</id>
+    <published>2020-01-01T00:00:00Z</published>
+    <title>Fibre optic sensors for structural health
+      monitoring of concrete bridges</title>
+    <summary>  We monitor concrete bridges with sensors.  </summary>
+    <author><name>Ayesha Khan</name><arxiv:affiliation>NUST</arxiv:affiliation></author>
+    <arxiv:doi>10.1000/BRIDGE.2020</arxiv:doi>
+    <category term="eess.SP"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2105.12345v1</id>
+    <published>2021-05-20T00:00:00Z</published>
+    <title>Low-power wireless sensor nodes for bridge vibration monitoring</title>
+    <summary>An embedded wireless sensor circuit for vibration monitoring on steel bridges.</summary>
+    <author><name>Li Wei</name></author>
+    <category term="eess.SY"/>
+  </entry>
+</feed>
