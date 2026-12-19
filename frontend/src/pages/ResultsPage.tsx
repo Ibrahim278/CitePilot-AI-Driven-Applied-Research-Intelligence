@@ -217,6 +217,12 @@ export default function ResultsPage() {
                 >
                   Citation network
                 </Link>
+                <Link
+                  to={pagePath('/assistant', search)}
+                  className="rounded-md border border-violet-200 bg-white px-3 py-1.5 text-violet-800 hover:bg-violet-50"
+                >
+                  Ask follow-up questions
+                </Link>
               </nav>
             </div>
           )}

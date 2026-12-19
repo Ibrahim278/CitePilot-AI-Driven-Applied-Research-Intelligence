@@ -5,6 +5,7 @@ import { Logo } from '../components/Logo'
 const NAV = [
   { to: '/search', label: 'Search' },
   { to: '/results', label: 'Results' },
+  { to: '/assistant', label: 'Assistant' },
   { to: '/history', label: 'History' },
   { to: '/library', label: 'Library' },
   { to: '/compare', label: 'Compare' },

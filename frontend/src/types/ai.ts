@@ -82,3 +82,15 @@ export interface Comparison extends AIContent {
   text: string
   citations: Citation[]
 }
+
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+/** One assistant turn, answered only from the given papers (F10). */
+export interface ChatReply extends AIContent {
+  text: string
+  citations: Citation[]
+  covered: boolean
+}

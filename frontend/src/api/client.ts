@@ -3,6 +3,8 @@
 import type {
   AIReview,
   Answer,
+  ChatMessage,
+  ChatReply,
   Comparison,
   Insights,
   Network,
@@ -134,3 +136,6 @@ export const postCompare = (paperIds: string[]): Promise<Comparison> =>
 
 export const postNetwork = (paperIds: string[]): Promise<Network> =>
   apiPost<Network>('/network', { paper_ids: paperIds })
+
+export const postChat = (paperIds: string[], messages: ChatMessage[]): Promise<ChatReply> =>
+  apiPost<ChatReply>('/chat', { paper_ids: paperIds, messages })
