@@ -5,6 +5,12 @@
   --color-brand-600: #3b5bdb;
   --color-brand-700: #364fc7;
   --color-brand-900: #1e2a5a;
+
+  /* Discipline colours, shared with the favicon. */
+  --color-mechanical: #f08c00;
+  --color-civil: #2f9e44;
+  --color-electrical: #1c7ed6;
+  --color-health: #d6336c;
 }
 
 html,

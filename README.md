@@ -52,7 +52,8 @@ QuillVerge is an AI-powered, **multi-page research web app** that works across *
 
 | Page | What it shows |
 |---|---|
-| **Home / Search** | Question box, discipline filters (Mechanical, Civil, Electrical, Health Care), example questions and recent searches. |
+| **Landing** | Tagline, search box with the demo questions, the four fields, how it works, features and data sources. |
+| **Search** | Question box, discipline filters (Mechanical, Civil, Electrical, Health Care), example questions and recent searches. |
 | **Results** | Papers grouped by discipline, each card with a short summary, year, venue and citation count. Sort by relevance, citations or year, and filter by year range, open access or minimum citations. |
 | **Paper details** | Full AI summary, key metrics, citations-per-year chart, who cites it by discipline, human reviews and ratings alongside the AI review, term explanations, related papers and citation export. |
 | **Insights** | Cross-field connections, transferable methods and unexplored research gaps for the current topic. |

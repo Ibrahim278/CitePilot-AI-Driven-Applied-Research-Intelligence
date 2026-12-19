@@ -15,8 +15,18 @@ function renderAt(path: string) {
   return router
 }
 
-test('search page submits to results', async () => {
+test('landing page shows the tagline and a working search', async () => {
   const router = renderAt('/')
+  expect(screen.getByRole('heading', { name: 'Where research fields converge' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Material degradation in bridges' }))
+  expect(
+    await screen.findByText('Results for "Material degradation in bridges" will appear here.'),
+  ).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe('/results')
+})
+
+test('search page submits to results', async () => {
+  const router = renderAt('/search')
   fireEvent.change(screen.getByLabelText('Research question'), {
     target: { value: 'bridge fatigue' },
   })

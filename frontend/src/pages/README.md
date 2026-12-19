@@ -4,7 +4,8 @@ One file per page, each mapped to a route in `App.tsx`. See PRD section 9.
 
 | Page | Planned file | Route |
 |---|---|---|
-| Home / Search | `SearchPage.tsx` | `/` |
+| Landing | `LandingPage.tsx` | `/` |
+| Search | `SearchPage.tsx` | `/search` |
 | Results | `ResultsPage.tsx` | `/results` |
 | Paper details | `PaperPage.tsx` | `/papers/:id` |
 | Insights | `InsightsPage.tsx` | `/insights` |
