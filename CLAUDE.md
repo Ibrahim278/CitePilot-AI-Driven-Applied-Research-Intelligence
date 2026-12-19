@@ -24,15 +24,16 @@ Read these first:
 ```bash
 # Backend
 cd backend && python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 uvicorn app.main:app --reload      # http://localhost:8000/docs
 pytest
 
 # Frontend
 cd frontend && npm install && npm run dev   # http://localhost:5173
+npm test && npm run lint && npm run build   # vitest, oxlint, tsc + vite
 ```
 
-The apps are not scaffolded yet. Update these commands when they change.
+Update these commands when they change. One `.env` at the repo root serves both apps.
 
 ## Rules
 

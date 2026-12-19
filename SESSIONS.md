@@ -15,6 +15,19 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 3: FastAPI and React scaffold (2026-12-19)
+
+**Goal:** Do the Friday-night block from ROADMAP.md (milestone M0): starter backend and frontend that run, with tests.
+**Decisions:**
+- One `.env` at the repo root serves both apps. `LLM_API_KEY` is now `ANTHROPIC_API_KEY`.
+- The LLM wrapper (`backend/app/llm/client.py`) calls Claude Opus 5.5 through the async `anthropic` SDK with `effort` set from settings (default `medium`). It turns on Anthropic's server-side refusal fallback, so a declined request is retried on a fallback model in the same call. Other code depends only on the `LLMClient` protocol, so the provider can be swapped.
+- Core backend packages are pinned (FastAPI, Pydantic, httpx, anthropic). `requirements-dev.txt` adds pytest. ChromaDB and sentence-transformers stay unpinned until Saturday's retrieval block.
+- Frontend: Vite + React 19 + TypeScript (strict) + Tailwind v4 + React Router + TanStack Query + Recharts, tested with Vitest and linted with oxlint.
+- Pages built as placeholders only for the planned pages: Search (working form and the three demo questions), Results, Paper details, Insights, Analytics and About. Citation network, Compare, Assistant and Library are left out until there is time.
+- Hosting config added: `render.yaml` for the backend on Render and `frontend/vercel.json` for the frontend on Vercel.
+**Changes:** `backend/app/main.py`, `core/config.py`, `api/health.py`, `llm/client.py`, `schemas/paper.py` (`Paper`, `PaperMetrics`), 8 backend tests; full `frontend/` app with `src/types/paper.ts` mirroring the schema, typed API client, layout and 3 route tests; README, CLAUDE.md, `.env.example` and folder READMEs updated with the real commands.
+**Open questions / next steps:** Add `ANTHROPIC_API_KEY` to `.env`. Saturday 9 AM: source connectors (OpenAlex, Semantic Scholar, arXiv, PubMed) and `GET /search`. Watch whether sentence-transformers fits on Render's free tier.
+
 ## Session 2: Development roadmap (2026-12-19)
 
 **Goal:** Plan the build from now until the submission deadline (Sunday 20 December, 11:59 PM PKT).

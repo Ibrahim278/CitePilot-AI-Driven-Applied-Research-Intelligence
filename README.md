@@ -143,11 +143,11 @@ Targets are in the [PRD](PRD.md#11-evaluation-and-success-metrics).
 
 ## Getting started
 
-> The code is not written yet. These are the planned setup steps.
+> The starter apps are set up (a `/health` endpoint and empty pages). Features land through Saturday 19 December; see [ROADMAP.md](ROADMAP.md).
 
 ```bash
-git clone https://github.com/Ibrahim278/QuillVerge-AI-Driven-Applied-Research-Intelligence.git
-cd QuillVerge-AI-Driven-Applied-Research-Intelligence
+git clone https://github.com/Ibrahim278/QuillVerge-AI-Applied-Research-Intelligence.git
+cd QuillVerge-AI-Applied-Research-Intelligence
 ```
 
 Prerequisites: Python 3.10+ and Node.js 20+.
@@ -158,8 +158,9 @@ Prerequisites: Python 3.10+ and Node.js 20+.
 cp .env.example .env   # then add your API keys
 cd backend
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
+pytest                 # run the tests
 ```
 
 **Frontend** (terminal 2, app at http://localhost:5173):
@@ -168,16 +169,18 @@ uvicorn app.main:app --reload
 cd frontend
 npm install
 npm run dev
+npm test               # also: npm run lint, npm run build
 ```
 
-Planned environment variables:
+Environment variables (one `.env` at the repo root serves both apps):
 
 ```env
-LLM_API_KEY=your_llm_api_key
+ANTHROPIC_API_KEY=your_anthropic_api_key   # Claude Opus 5.5 for summaries, answers and AI reviews
 SEMANTIC_SCHOLAR_API_KEY=optional
 OPENALEX_EMAIL=optional  # joins OpenAlex's faster "polite pool"
 IEEE_XPLORE_API_KEY=optional
 NCBI_API_KEY=optional   # PubMed
+VITE_API_URL=http://localhost:8000   # where the frontend finds the backend
 ```
 
 ## Project structure
@@ -230,6 +233,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 
 - [x] Project setup, PRD and README
 - [x] Starter folders, CLAUDE.md and session log
+- [x] FastAPI and React app scaffold (`/health`, settings, Claude wrapper, `Paper` schema, routed page shell, tests)
 - [ ] Search connectors (arXiv, Semantic Scholar, PubMed, OpenAlex)
 - [ ] Vector DB and cross-domain semantic search
 - [ ] Summaries and RAG answers with citations
