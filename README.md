@@ -112,9 +112,10 @@ A **FastAPI** service, also in Python, that does all the heavy lifting. The fron
 | `GET /papers/{id}/summary` | **Built.** AI summary (objective, method, results, limitations) from the abstract, labelled AI-generated. |
 | `GET /papers/{id}/metrics` | Citation count, influential citations, references, citations per year, field-normalised impact |
 | `GET /papers/{id}/citing` | Papers that cite this one, with their disciplines (for interdisciplinary reach) |
-| `GET /papers/{id}/reviews` | Human reviews: user ratings and reviews, plus public peer reviews where available |
-| `POST /papers/{id}/reviews` | Add a star rating and written review |
-| `POST /papers/{id}/ai-review` | AI review: critical assessment of strengths, weaknesses and limitations |
+| `GET /papers/{id}/reviews` | **Built.** Human reviews: average stars, count and each review. Stored in SQLite. Public peer reviews are a stretch goal. |
+| `POST /papers/{id}/reviews` | **Built.** Add a 1 to 5 star rating, text and an optional name. Only papers a source can return can be reviewed. |
+| `GET /papers/{id}/public-reviews` | **Built.** Reviews by others that are already published, with links: journal peer reviews, decision letters and author responses registered in Crossref, and preprint evaluations found through Europe PMC (Sciety). Most papers have none. |
+| `GET /papers/{id}/ai-review` | **Built.** AI review from the abstract: strengths, weaknesses, limitations and an evidence rating (strong, moderate, weak, unclear). Labelled AI-generated and never mixed with human reviews. |
 | `POST /translate-term` | Explain a term from one field in the language of another |
 | `POST /insights` | Suggest cross-field methods and unexplored research gaps |
 | `POST /analytics` | Topic-level statistics for the dashboard |
@@ -242,7 +243,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [x] Multi-page React app: Search, Results and Paper details pages
 - [ ] Citation metrics and citations-per-year charts
 - [ ] Terminology translation and insight discovery
-- [ ] Human and AI reviews
+- [x] Human and AI reviews
 - [ ] Citation export (IEEE, APA, Vancouver, BibTeX)
 - [ ] Demo and evaluation results
 

@@ -9,6 +9,7 @@ import pytest
 from app.agent import answer as answer_mod
 from app.agent import expand as expand_mod
 from app.agent import summarize as summarize_mod
+from app.reviews import ai_review as ai_review_mod
 from app.agent.json_reply import parse_json_object
 from app.core.config import get_settings
 from app.llm import LLMError
@@ -42,7 +43,7 @@ def llm_on(monkeypatch):
 
     def install(*replies: str) -> FakeLLM:
         fake = FakeLLM(*replies)
-        for module in (expand_mod, summarize_mod, answer_mod):
+        for module in (expand_mod, summarize_mod, answer_mod, ai_review_mod):
             monkeypatch.setattr(module, "get_llm", lambda: fake)
         return fake
 

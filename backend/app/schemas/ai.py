@@ -3,6 +3,8 @@ and the model name, so the UI can label it (CLAUDE.md rule 3)."""
 
 from datetime import datetime
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -41,3 +43,17 @@ class Answer(AIContent):
     question: str
     text: str = Field(description="Markdown with [n] markers that match `citations`.")
     citations: list[Citation]
+
+
+class AIReview(AIContent):
+    """AI critique of one paper (F17), from its abstract. Shown next to human reviews."""
+
+    paper_id: str
+    strengths: list[str]
+    weaknesses: list[str]
+    limitations: list[str]
+    evidence: Literal["strong", "moderate", "weak", "unclear"] = Field(
+        description="How well the evidence described in the abstract supports the claims."
+    )
+    evidence_reason: str
+    based_on: str = "abstract"

@@ -29,3 +29,15 @@ export interface Answer extends AIContent {
   text: string
   citations: Citation[]
 }
+
+export type EvidenceStrength = 'strong' | 'moderate' | 'weak' | 'unclear'
+
+export interface AIReview extends AIContent {
+  paper_id: string
+  strengths: string[]
+  weaknesses: string[]
+  limitations: string[]
+  evidence: EvidenceStrength
+  evidence_reason: string
+  based_on: string
+}

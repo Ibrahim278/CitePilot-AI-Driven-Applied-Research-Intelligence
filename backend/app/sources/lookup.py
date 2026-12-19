@@ -5,6 +5,7 @@ from collections.abc import Awaitable
 
 import httpx
 
+from app.db.store import ModelCache
 from app.schemas import SearchResult, Source
 from app.sources.aggregate import merge_hits, recall, remember
 from app.sources.arxiv import ArxivConnector
@@ -17,6 +18,13 @@ openalex = OpenAlexConnector()
 semantic_scholar = SemanticScholarConnector()
 arxiv = ArxivConnector()
 pubmed = PubMedConnector()
+
+# Papers and their metrics, kept for a day so metrics stay fresh but restarts are cheap.
+_papers: ModelCache[SearchResult] = ModelCache("paper", SearchResult, max_age=24 * 60 * 60)
+
+
+def clear_cache() -> None:
+    _papers.clear_memory()
 
 
 def _calls(client: httpx.AsyncClient, paper_id: str) -> dict[Source, Awaitable[SearchHit | None]]:
@@ -50,7 +58,12 @@ async def get_paper(paper_id: str, client: httpx.AsyncClient | None = None) -> S
     """A paper seen in a recent search, or fetched from its sources. None if no source has it."""
     seen = recall(paper_id)
     if seen:
+        if _papers.get(paper_id) is None:  # keep it across restarts too
+            _papers.set(paper_id, seen)
         return seen
+    stored = _papers.get(paper_id)
+    if stored:
+        return stored
     own_client = client is None
     client = client or make_client()
     try:
@@ -69,4 +82,5 @@ async def get_paper(paper_id: str, client: httpx.AsyncClient | None = None) -> S
         return None
     merged = merge_hits("", found)[0]
     remember([merged])
+    _papers.set(paper_id, merged)
     return merged

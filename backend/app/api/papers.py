@@ -12,7 +12,7 @@ from app.sources.lookup import get_paper
 router = APIRouter(tags=["papers"])
 
 
-async def _load(paper_id: str) -> SearchResult:
+async def load_paper(paper_id: str) -> SearchResult:
     try:
         result = await get_paper(paper_id)
     except SourceError as exc:
@@ -26,7 +26,7 @@ async def _load(paper_id: str) -> SearchResult:
 @router.get("/papers/{paper_id:path}/summary", response_model=PaperSummary)
 async def paper_summary(paper_id: str) -> PaperSummary:
     """AI-generated summary (objective, method, results, limitations) from the abstract."""
-    result = await _load(paper_id)
+    result = await load_paper(paper_id)
     try:
         return await summarize(result.paper)
     except NoAbstractError as exc:
@@ -38,4 +38,4 @@ async def paper_summary(paper_id: str) -> PaperSummary:
 @router.get("/papers/{paper_id:path}", response_model=SearchResult)
 async def paper(paper_id: str) -> SearchResult:
     """`paper_id` is a QuillVerge id such as `doi:10.1000/xyz`, `arxiv:2101.00001` or `pmid:123`."""
-    return await _load(paper_id)
+    return await load_paper(paper_id)

@@ -4,11 +4,12 @@ import logging
 
 from app.agent.json_reply import parse_json_object
 from app.core.config import get_settings
+from app.db.store import ModelCache
 from app.llm import LLMError, get_llm, prompts
 from app.schemas import Discipline, QueryExpansion
 
 log = logging.getLogger(__name__)
-_cache: dict[str, QueryExpansion] = {}
+_cache: ModelCache[QueryExpansion] = ModelCache("expansion", QueryExpansion)
 MAX_QUERIES = 3
 MAX_TERMS = 4
 
@@ -29,8 +30,8 @@ async def expand_query(question: str) -> QueryExpansion | None:
     if not (settings.query_expansion and settings.llm_configured):
         return None
     key = " ".join(question.lower().split())
-    if key in _cache:
-        return _cache[key]
+    if cached := _cache.get(key):
+        return cached
     try:
         reply = await get_llm().complete(
             prompts.EXPAND_PROMPT.format(question=question),
@@ -49,9 +50,9 @@ async def expand_query(question: str) -> QueryExpansion | None:
     }
     queries = [q for q in _clean(data.get("queries"), 10) if q.lower() != key][:MAX_QUERIES]
     expansion = QueryExpansion(terms=terms, queries=queries, model=settings.llm_model)
-    _cache[key] = expansion
+    _cache.set(key, expansion)
     return expansion
 
 
 def clear_cache() -> None:
-    _cache.clear()
+    _cache.clear_memory()

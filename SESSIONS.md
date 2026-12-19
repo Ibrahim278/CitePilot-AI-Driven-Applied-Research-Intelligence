@@ -15,6 +15,19 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 6: Metrics cache and reviews (2026-12-19)
+
+**Goal:** Saturday's metrics and reviews block (M5, F16, F17). The citation metrics and chart (F11, F13) already shipped in PR 15.
+**Decisions:**
+- **SQLite through the standard library `sqlite3`**, not SQLAlchemy: two small tables (`cache`, `reviews`), no new dependency. The file comes from `DATABASE_URL`. On Render's free tier the disk is wiped on each deploy or restart, so reviews there are demo data only.
+- **What is cached in SQLite:** papers with their per-source metrics (24 hours), query expansions, AI summaries, AI reviews and answers. A restart no longer re-calls Claude for the same paper or question. Search results stay in memory for an hour.
+- **Human reviews:** 1 to 5 stars, 3 to 2000 characters of text, optional name up to 60. Only a paper that a source can return can be reviewed. No accounts or moderation (hackathon scope).
+- **AI review:** strengths, weaknesses, limitations and an evidence rating (strong, moderate, weak, unclear) with a reason, from the abstract only (`effort: low`). Refused without an abstract. Paper details shows human reviews and the AI review side by side, and only the AI card carries the AI-generated label.
+- Test fixture now uses a fresh SQLite file per test and turns off rate-limit waits everywhere.
+- Ibrahim asked to show existing reviews by others too (F18). Sources: **Crossref** (journals that publish peer review, such as eLife, SAGE, PeerJ, F1000 and Copernicus, link each review to the paper with `has-review`) and **Europe PMC** (a link to Sciety evaluations for preprints). We show the kind (peer review, editor assessment, decision letter, author response), reviewer names when public, date, source and a link; the text stays on the publisher's site. No reviews are seeded or invented, so most papers show "none published". **OpenReview was dropped**: its API makes guests pass a browser challenge, which we will not bypass. Crossref is case-sensitive in its relation filter, so we read `has-review` from the paper's own record instead.
+**Changes:** `backend/app/db/store.py`, `reviews/ai_review.py`, `reviews/public.py`, `api/reviews.py`, `schemas/reviews.py`, `AIReview` schema and prompt, persistent caches in `agent/` and `sources/lookup.py`, 11 new tests (64 total). Frontend: `Stars`, `ReviewsSection`, review types, client and hooks, Paper page, one new route test (8 total). README.
+**Open questions / next steps:** Check the AI review live on the Mac. Then the 10 PM checkpoint: first deploy (Render + Vercel).
+
 ## Session 5: LLM and semantic layer (2026-12-19)
 
 **Goal:** Saturday's third block from ROADMAP.md (M2, M3, F3, F5, F6): query expansion, semantic rerank, per-paper AI summaries and a cited answer on Results.

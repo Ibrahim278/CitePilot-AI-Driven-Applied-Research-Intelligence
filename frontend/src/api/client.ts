@@ -1,6 +1,17 @@
 // Typed client for the FastAPI backend. The frontend talks only to this API.
 
-import type { Answer, Discipline, PaperSummary, SearchResponse, SearchResult, SortBy } from '../types'
+import type {
+  AIReview,
+  Answer,
+  Discipline,
+  PaperSummary,
+  PublicReviews,
+  ReviewIn,
+  ReviewSummary,
+  SearchResponse,
+  SearchResult,
+  SortBy,
+} from '../types'
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
@@ -92,3 +103,15 @@ export const getSummary = (id: string): Promise<PaperSummary> =>
 
 export const postAnswer = (q: string, paperIds: string[]): Promise<Answer> =>
   apiPost<Answer>('/answer', { q, paper_ids: paperIds })
+
+export const getReviews = (id: string): Promise<ReviewSummary> =>
+  apiGet<ReviewSummary>(`/papers/${paperPath(id)}/reviews`)
+
+export const postReview = (id: string, review: ReviewIn): Promise<ReviewSummary> =>
+  apiPost<ReviewSummary>(`/papers/${paperPath(id)}/reviews`, review)
+
+export const getAiReview = (id: string): Promise<AIReview> =>
+  apiGet<AIReview>(`/papers/${paperPath(id)}/ai-review`)
+
+export const getPublicReviews = (id: string): Promise<PublicReviews> =>
+  apiGet<PublicReviews>(`/papers/${paperPath(id)}/public-reviews`)

@@ -73,6 +73,11 @@ async def test_lookup_uses_papers_seen_in_search():
 
     found = await lookup.get_paper(results[0].paper.id, client=httpx.AsyncClient(transport=httpx.MockTransport(fail)))
     assert found is results[0]
+    # Opening it saved it, so it survives a restart without calling a source.
+    aggregate.clear_cache()
+    lookup.clear_cache()
+    again = await lookup.get_paper(results[0].paper.id, client=httpx.AsyncClient(transport=httpx.MockTransport(fail)))
+    assert again == results[0]
 
 
 def test_papers_endpoint(client, monkeypatch):

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from './routes'
-import type { Answer, PaperSummary, SearchResponse, SearchResult } from './types'
+import type { AIReview, Answer, PaperSummary, ReviewSummary, SearchResponse, SearchResult } from './types'
 
 const bridge: SearchResult = {
   score: 0.05,
@@ -166,7 +166,13 @@ test('paper page shows details, ids and per-source metrics', async () => {
   const { fetchMock } = renderAt('/papers/doi%3A10.1000%2Fbridge', (url) =>
     url.endsWith('/summary')
       ? json(summary)
-      : url.includes('/papers/')
+      : url.endsWith('/public-reviews')
+        ? json({ paper_id: bridge.paper.id, sources_checked: [], fetched_at: '', reviews: [] })
+        : url.endsWith('/reviews')
+        ? json({ paper_id: bridge.paper.id, average: null, count: 0, reviews: [] })
+        : url.endsWith('/ai-review')
+          ? json(aiReview)
+          : url.includes('/papers/')
         ? json(bridge)
         : Promise.reject(new Error('offline')),
   )
@@ -181,6 +187,89 @@ test('paper page shows details, ids and per-source metrics', async () => {
   expect(within(ai).getByText('AI-generated')).toBeInTheDocument()
   expect(await within(ai).findByText('Fibre optic sensors.')).toBeInTheDocument()
   expect(fetchMock.mock.calls.some((c) => String(c[0]).endsWith('/papers/doi:10.1000/bridge'))).toBe(true)
+})
+
+const aiReview: AIReview = {
+  ai_generated: true,
+  model: 'claude-opus-5-5',
+  generated_at: '2026-12-19T16:00:00Z',
+  paper_id: 'doi:10.1000/bridge',
+  strengths: ['Three years of field data.'],
+  weaknesses: ['One bridge only.'],
+  limitations: ['No cost analysis.'],
+  evidence: 'moderate',
+  evidence_reason: 'Long monitoring, but a single site.',
+  based_on: 'abstract',
+}
+
+test('paper page shows human reviews and the AI review apart, and posts a review', async () => {
+  let reviews: ReviewSummary = { paper_id: bridge.paper.id, average: null, count: 0, reviews: [] }
+  const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input)
+    if (url.endsWith('/reviews') && init?.method === 'POST') {
+      const body = JSON.parse(String(init.body)) as { rating: number; text: string; reviewer: string | null }
+      reviews = {
+        paper_id: bridge.paper.id,
+        average: body.rating,
+        count: 1,
+        reviews: [{ id: 1, paper_id: bridge.paper.id, created_at: '2026-12-19T16:00:00Z', ...body }],
+      }
+      return json(reviews, 201)
+    }
+    if (url.endsWith('/public-reviews'))
+      return json({
+        paper_id: bridge.paper.id,
+        sources_checked: ['crossref', 'europe_pmc'],
+        fetched_at: '2026-12-19T16:00:00Z',
+        reviews: [
+          {
+            source: 'crossref',
+            kind: 'review',
+            title: 'Reviewer #1 (Public review): Fibre optic sensors',
+            reviewers: ['Ana Ruiz'],
+            date: '2026-07-10',
+            url: 'https://doi.org/10.1000/bridge.sa1',
+            doi: '10.1000/bridge.sa1',
+            stage: 'pre-publication',
+          },
+        ],
+      })
+    if (url.endsWith('/reviews')) return json(reviews)
+    if (url.endsWith('/ai-review')) return json(aiReview)
+    if (url.endsWith('/summary')) return json(summary)
+    if (url.includes('/papers/')) return json(bridge)
+    return Promise.reject(new Error('offline'))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  const router = createMemoryRouter(routes, { initialEntries: ['/papers/doi%3A10.1000%2Fbridge'] })
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  const ai = await screen.findByRole('region', { name: 'AI review' })
+  expect(within(ai).getByText('AI-generated')).toBeInTheDocument()
+  expect(await within(ai).findByText('One bridge only.')).toBeInTheDocument()
+  expect(within(ai).getByText('Evidence: moderate')).toBeInTheDocument()
+
+  const human = screen.getByRole('region', { name: 'Human reviews' })
+  expect(within(human).queryByText('AI-generated')).not.toBeInTheDocument()
+  expect(await within(human).findByText('No reader reviews yet')).toBeInTheDocument()
+  expect(await within(human).findByRole('link', { name: 'Peer review' })).toHaveAttribute(
+    'href',
+    'https://doi.org/10.1000/bridge.sa1',
+  )
+  expect(within(human).getByText(/by Ana Ruiz · 2026-07-10 · via Crossref/)).toBeInTheDocument()
+  expect(within(human).getByText('Reviewer #1 (Public review)')).toBeInTheDocument()
+  const post = within(human).getByRole('button', { name: 'Post review' })
+  expect(post).toBeDisabled()
+  fireEvent.click(within(human).getByRole('radio', { name: '4 stars' }))
+  fireEvent.change(within(human).getByLabelText('Your review'), { target: { value: 'Useful field data.' } })
+  fireEvent.click(post)
+  expect(await within(human).findByText('Useful field data.')).toBeInTheDocument()
+  expect(within(human).getByText(/4\.0 from 1 review/)).toBeInTheDocument()
+  const postCall = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST')
+  expect(JSON.parse(String(postCall![1]!.body))).toEqual({ rating: 4, text: 'Useful field data.', reviewer: null })
 })
 
 test('paper page shows not found', async () => {
