@@ -446,3 +446,29 @@ test('paper page explains terms for another field and offers citations', async (
   fireEvent.click(within(cite).getByRole('button', { name: 'BibTeX' }))
   expect(within(cite).getByLabelText('Formatted citation')).toHaveTextContent('@article{khan2020fibre')
 })
+
+test('papers can be saved to the library, noted, organised and exported', async () => {
+  saveSearch({ q: 'bridge sensors', limit: 60 }, twoFields)
+  renderAt('/results?q=bridge%20sensors')
+  const save = (await screen.findAllByRole('button', { name: '☆ Save' }))[0]
+  fireEvent.click(save)
+  expect(screen.getAllByRole('button', { name: '★ Saved' }).length).toBeGreaterThan(0)
+  cleanup()
+
+  renderAt('/library')
+  expect(screen.getByRole('link', { name: bridge.paper.title })).toBeInTheDocument()
+  const note = screen.getByLabelText(`Note on ${bridge.paper.title}`)
+  fireEvent.change(note, { target: { value: 'Use for chapter 2' } })
+  fireEvent.blur(note)
+  expect(localStorage.getItem('quillverge.library.v1')).toContain('Use for chapter 2')
+  const exportBox = screen.getByRole('region', { name: 'Export citations' })
+  expect(within(exportBox).getByLabelText('Formatted citation')).toHaveTextContent('Khan, A. (2020)')
+
+  fireEvent.change(screen.getByLabelText('New collection name'), { target: { value: 'Thesis' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+  expect(screen.getByRole('heading', { name: 'Thesis' })).toBeInTheDocument()
+  expect(screen.getByText(/No papers here yet/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }))
+  expect(within(screen.getByRole('list', { name: 'Collections' })).queryByText('Thesis')).not.toBeInTheDocument()
+})

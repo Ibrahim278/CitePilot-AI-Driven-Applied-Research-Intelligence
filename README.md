@@ -82,7 +82,7 @@ QuillVerge is an AI-powered, **multi-page research web app** that works across *
 | **Citation network** | Interactive map of papers (sized by citations, coloured by discipline) and the links between them. |
 | **Compare** | Two to four papers side by side: metrics table, overlaid citation trends and AI-written differences. |
 | **Research assistant** | Chat that answers questions using only the papers in your results or library, with inline citations. |
-| **Library** | Saved collections, personal notes, bulk citation export. |
+| **Library** | Saved collections with personal notes, kept in this browser, and citation export for a whole collection. |
 | **About** | How QuillVerge works, each data source, how each metric is calculated, how AI content is labelled and where your data goes. |
 
 ### Who it is for
@@ -311,7 +311,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [x] Analytics dashboard with PNG chart export
 - [ ] Citation network map
 - [ ] Compare page
-- [ ] Library with collections and notes
+- [x] Library with collections and notes
 - [ ] Research assistant chat
 - [ ] IEEE Xplore connector
 
