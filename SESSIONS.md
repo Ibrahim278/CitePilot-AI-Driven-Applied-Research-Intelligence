@@ -15,6 +15,12 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 7: README refresh (2026-12-19)
+
+**Goal:** Ibrahim asked to update the README after PRs 15 to 17.
+**Changes:** README: a "What works today" section with three screenshots (copied to `docs/screenshots/`), an updated architecture diagram, the real stack (Claude Opus 5.5, fastembed, `sqlite3`, Crossref and Europe PMC), built and planned endpoints marked, setup notes (model download, API credit, new env switches) and the roadmap ticks.
+**Open questions / next steps:** First deploy (Render + Vercel), then the Should features.
+
 ## Session 6: Metrics cache and reviews (2026-12-19)
 
 **Goal:** Saturday's metrics and reviews block (M5, F16, F17). The citation metrics and chart (F11, F13) already shipped in PR 15.
