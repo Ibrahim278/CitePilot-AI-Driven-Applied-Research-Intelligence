@@ -2,17 +2,19 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from './routes'
-import type { SearchResponse, SearchResult } from './types'
+import type { Answer, PaperSummary, SearchResponse, SearchResult } from './types'
 
 const bridge: SearchResult = {
   score: 0.05,
+  similarity: 0.8,
   paper: {
     id: 'doi:10.1000/bridge',
     title: 'Fibre optic sensors for bridge monitoring',
     authors: [{ name: 'Ayesha Khan', affiliation: null }],
     year: 2020,
     venue: 'Engineering Structures',
-    abstract: 'We monitor concrete bridges.',
+    abstract:
+      'We monitor concrete bridges with distributed fibre optic sensors and compare them with strain gauges over three years of service.',
     url: null,
     doi: '10.1000/bridge',
     arxiv_id: null,
@@ -48,6 +50,34 @@ const response: SearchResponse = {
     { source: 'semantic_scholar', ok: false, count: 0, error: 'rate limited' },
   ],
   took_ms: 1200,
+  expansion: {
+    terms: { civil: ['structural health monitoring'], electrical: ['fibre Bragg grating'] },
+    queries: ['fibre optic strain bridge'],
+    model: 'claude-opus-5-5',
+    ai_generated: true,
+  },
+  reranked: true,
+}
+
+const answer: Answer = {
+  ai_generated: true,
+  model: 'claude-opus-5-5',
+  generated_at: '2026-12-19T16:00:00Z',
+  question: 'bridge sensors',
+  text: 'Fibre optic sensors track **strain** in bridges [1].',
+  citations: [{ number: 1, paper_id: 'doi:10.1000/bridge', title: bridge.paper.title, year: 2020 }],
+}
+
+const summary: PaperSummary = {
+  ai_generated: true,
+  model: 'claude-opus-5-5',
+  generated_at: '2026-12-19T16:00:00Z',
+  paper_id: 'doi:10.1000/bridge',
+  objective: 'Monitor bridges.',
+  method: 'Fibre optic sensors.',
+  results: 'They worked.',
+  limitations: 'Not stated in the abstract.',
+  based_on: 'abstract',
 }
 
 function json(body: unknown, status = 200) {
@@ -55,7 +85,7 @@ function json(body: unknown, status = 200) {
 }
 
 function renderAt(path: string, fetchImpl?: (url: string) => Promise<Response>) {
-  const fetchMock = vi.fn((input: RequestInfo | URL) =>
+  const fetchMock = vi.fn((input: RequestInfo | URL, _init?: RequestInit) =>
     fetchImpl ? fetchImpl(String(input)) : Promise.reject(new Error('offline')),
   )
   vi.stubGlobal('fetch', fetchMock)
@@ -88,13 +118,32 @@ test('search page submits the question and chosen fields', async () => {
 
 test('results page groups papers by field and labels the citation source', async () => {
   const { fetchMock } = renderAt('/results?q=bridge%20sensors&disciplines=civil', (url) =>
-    url.includes('/search') ? json(response) : Promise.reject(new Error('offline')),
+    url.includes('/search')
+      ? json(response)
+      : url.includes('/answer')
+        ? json(answer)
+        : Promise.reject(new Error('offline')),
   )
   const civil = await screen.findByRole('region', { name: /Civil/ })
   expect(within(civil).getByText('Fibre optic sensors for bridge monitoring')).toBeInTheDocument()
   expect(screen.getByRole('region', { name: /Electrical/ })).toBeInTheDocument()
   expect(within(civil).getByText('(OpenAlex)')).toBeInTheDocument()
   expect(screen.getByText('Semantic Scholar (unavailable)')).toBeInTheDocument()
+  // The AI answer is labelled, and its [1] links to the cited paper.
+  const panel = await screen.findByRole('region', { name: 'AI answer' })
+  expect(within(panel).getByText('AI-generated')).toBeInTheDocument()
+  expect(await within(panel).findByRole('link', { name: '1' })).toHaveAttribute(
+    'href',
+    '/papers/doi%3A10.1000%2Fbridge',
+  )
+  expect(within(panel).getByText('strain').tagName).toBe('STRONG')
+  const answerCall = fetchMock.mock.calls.find((c) => String(c[0]).endsWith('/answer'))
+  expect(answerCall).toBeDefined()
+  expect(JSON.parse(String(answerCall![1]!.body))).toEqual({
+    q: 'bridge sensors',
+    paper_ids: ['doi:10.1000/bridge'],
+  })
+  expect(screen.getByText(/fibre Bragg grating/)).toBeInTheDocument()
   const searchUrl = fetchMock.mock.calls.map((c) => String(c[0])).find((u) => u.includes('/search'))
   expect(searchUrl).toContain('q=bridge+sensors')
   expect(searchUrl).toContain('disciplines=civil')
@@ -114,7 +163,11 @@ test('changing sort updates the URL and the request', async () => {
 
 test('paper page shows details, ids and per-source metrics', async () => {
   const { fetchMock } = renderAt('/papers/doi%3A10.1000%2Fbridge', (url) =>
-    url.includes('/papers/') ? json(bridge) : Promise.reject(new Error('offline')),
+    url.endsWith('/summary')
+      ? json(summary)
+      : url.includes('/papers/')
+        ? json(bridge)
+        : Promise.reject(new Error('offline')),
   )
   expect(await screen.findByRole('heading', { name: bridge.paper.title })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'DOI 10.1000/bridge' })).toHaveAttribute(
@@ -123,6 +176,9 @@ test('paper page shows details, ids and per-source metrics', async () => {
   )
   expect(screen.getAllByText(/fetched/).length).toBeGreaterThan(0)
   expect(screen.getByText('Citations per year')).toBeInTheDocument()
+  const ai = await screen.findByRole('region', { name: 'AI summary' })
+  expect(within(ai).getByText('AI-generated')).toBeInTheDocument()
+  expect(await within(ai).findByText('Fibre optic sensors.')).toBeInTheDocument()
   expect(fetchMock.mock.calls.some((c) => String(c[0]).endsWith('/papers/doi:10.1000/bridge'))).toBe(true)
 })
 

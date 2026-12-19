@@ -205,7 +205,7 @@ flowchart TD
 | LLM | Claude Opus 5.5 via the Anthropic API (`anthropic` Python SDK) | Behind a thin wrapper so the provider can be swapped. |
 | Orchestration | Plain Python agent loop, optionally LangChain or LlamaIndex | Keep it simple for the hackathon. |
 | Embeddings | Sentence-transformers or provider embedding API | |
-| Vector DB | ChromaDB (local) | FAISS or Qdrant as alternatives. |
+| Vector DB | In-memory vectors for now (each search reranks a few dozen papers); ChromaDB if needed | FAISS or Qdrant as alternatives. |
 | Backend API | FastAPI | |
 | App database | SQLite via SQLAlchemy | Library, notes, reviews, metric cache. Can move to PostgreSQL later. |
 | Frontend | React (with Vite), React Router, Tailwind CSS | Decided: separate multi-page app that calls the backend API. |

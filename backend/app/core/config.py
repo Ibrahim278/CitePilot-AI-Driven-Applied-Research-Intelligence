@@ -28,8 +28,11 @@ class Settings(BaseSettings):
     llm_effort: str = "medium"
     llm_max_tokens: int = 16000
 
-    # Embeddings (local sentence-transformers model).
-    embedding_model: str = "all-MiniLM-L6-v2"
+    # Embeddings (local all-MiniLM-L6-v2 through fastembed/ONNX; see app/retrieval/).
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    semantic_rerank: bool = True
+    # LLM query expansion into discipline-specific terms (needs ANTHROPIC_API_KEY).
+    query_expansion: bool = True
 
     # Data sources.
     semantic_scholar_api_key: str | None = None

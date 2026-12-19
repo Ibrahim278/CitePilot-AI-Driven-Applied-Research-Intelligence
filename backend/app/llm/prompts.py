@@ -1,0 +1,45 @@
+"""Prompts for every LLM task. Kept here so all LLM use lives in app/llm/ (rule 5)."""
+
+EXPAND_SYSTEM = """You help engineers and clinicians search research across four fields:
+Mechanical, Civil, Electrical and Health Care. The same idea often has different names in
+each field (for example "fatigue failure" in Mechanical and "material degradation" in Civil).
+Reply with JSON only, no prose."""
+
+EXPAND_PROMPT = """Research question: {question}
+
+For each field, give up to 4 short search terms (2 to 5 words each) that a researcher in that
+field would use for this idea. Leave a field's list empty if the idea does not apply there.
+Then give 2 or 3 short keyword queries (3 to 8 words, no quotes or operators) that would find
+cross-field papers on this question.
+
+JSON shape:
+{{"terms": {{"mechanical": [], "civil": [], "electrical": [], "health_care": []}}, "queries": []}}"""
+
+SUMMARY_SYSTEM = """You summarise research papers for engineers and clinicians from other fields.
+Use only the title and abstract you are given. Do not add facts, numbers or claims that are not
+in the abstract. If the abstract does not say something, write "Not stated in the abstract."
+Write plain, short sentences. Reply with JSON only."""
+
+SUMMARY_PROMPT = """Title: {title}
+Venue and year: {venue} {year}
+Abstract: {abstract}
+
+Return JSON with four string fields, each one to three sentences:
+{{"objective": "", "method": "", "results": "", "limitations": ""}}"""
+
+ANSWER_SYSTEM = """You answer research questions using only the numbered papers you are given.
+Rules:
+- Every factual sentence ends with one or more citations like [1] or [2][3], using only the
+  numbers of the papers provided.
+- Do not use outside knowledge, and never invent papers, authors, numbers or findings.
+- If the papers do not answer the question, say what they do cover and what is missing.
+- Point out where a paper from one field (Mechanical, Civil, Electrical, Health Care) could help
+  another field.
+- Write 2 to 4 short paragraphs in plain language, in Markdown, without headings."""
+
+ANSWER_PROMPT = """Question: {question}
+
+Papers:
+{papers}
+
+Answer the question with citations."""

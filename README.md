@@ -87,7 +87,7 @@ flowchart LR
 |---|---|
 | Languages | **Python 3.10+** (backend), **TypeScript** (frontend) |
 | AI model | **Large Language Model** via API (provider kept swappable) |
-| Retrieval | **Vector database** (ChromaDB to start) with text embeddings for semantic search across fields |
+| Retrieval | Local `all-MiniLM-L6-v2` embeddings (fastembed, ONNX) that rerank results by meaning; vectors kept in memory, ChromaDB only if we outgrow that |
 | Frontend | **React** (with Vite), React Router for pages, Tailwind CSS for styling |
 | Charts and visuals | Recharts for line and bar charts, a force-directed graph library (such as react-force-graph or Cytoscape.js) for the citation network |
 | Backend | **FastAPI** REST API |
@@ -107,8 +107,9 @@ A **FastAPI** service, also in Python, that does all the heavy lifting. The fron
 | Endpoint | Purpose |
 |---|---|
 | `GET /search` | **Built.** Search OpenAlex, Semantic Scholar, arXiv and PubMed in parallel, merge duplicates (DOI, arXiv ID, PubMed ID, then title), tag disciplines and rank. Filters: `disciplines`, `sources`, `year_from`, `year_to`, `open_access`, `min_citations`; `sort` = relevance, citations or year. Citation counts stay per source. Query expansion per discipline comes with the LLM block. |
-| `POST /answer` | Return a source-backed RAG answer with inline citations (research assistant chat) |
+| `POST /answer` | **Built.** Source-backed answer with inline [n] citations, written only from the papers whose ids you pass (the top results). Markers that do not match a passed paper are removed. |
 | `GET /papers/{id}` | **Built.** One paper by QuillVerge id (`doi:…`, `arxiv:…`, `pmid:…`), with per-source metrics. Papers seen in a recent search load instantly. AI summary comes with the LLM block. |
+| `GET /papers/{id}/summary` | **Built.** AI summary (objective, method, results, limitations) from the abstract, labelled AI-generated. |
 | `GET /papers/{id}/metrics` | Citation count, influential citations, references, citations per year, field-normalised impact |
 | `GET /papers/{id}/citing` | Papers that cite this one, with their disciplines (for interdisciplinary reach) |
 | `GET /papers/{id}/reviews` | Human reviews: user ratings and reviews, plus public peer reviews where available |
@@ -122,7 +123,7 @@ A **FastAPI** service, also in Python, that does all the heavy lifting. The fron
 | `GET/POST /library` | Saved collections and notes |
 | `POST /citations` | Format selected papers as IEEE, APA, Vancouver or BibTeX |
 
-Inside the backend: source connectors, a metrics service that merges and caches citation data, an embedding and vector DB layer (ChromaDB), the LLM agent that plans queries and reasons over results, the review store, and the citation formatter.
+Inside the backend: source connectors, a metrics service that merges and caches citation data, an embedding layer that reranks results by meaning, the LLM agent that plans queries and reasons over results, the review store, and the citation formatter.
 
 The exact choices are tracked in the [PRD](PRD.md#10-tech-stack) and may change as we build.
 
@@ -236,8 +237,8 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [x] Starter folders, CLAUDE.md and session log
 - [x] FastAPI and React app scaffold (`/health`, settings, Claude wrapper, `Paper` schema, routed page shell, tests)
 - [x] Search connectors (arXiv, Semantic Scholar, PubMed, OpenAlex) and `GET /search`
-- [ ] Vector DB and cross-domain semantic search
-- [ ] Summaries and RAG answers with citations
+- [x] Cross-domain semantic search (AI query expansion and embedding rerank)
+- [x] Summaries and RAG answers with citations
 - [x] Multi-page React app: Search, Results and Paper details pages
 - [ ] Citation metrics and citations-per-year charts
 - [ ] Terminology translation and insight discovery

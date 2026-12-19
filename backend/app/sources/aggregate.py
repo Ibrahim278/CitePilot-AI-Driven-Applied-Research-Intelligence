@@ -3,7 +3,7 @@
 import asyncio
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from enum import Enum
 
 import httpx
@@ -128,7 +128,7 @@ def _term_overlap(paper: Paper, terms: set[str]) -> float:
     return sum(1 for t in terms if t in text) / len(terms)
 
 
-def merge_hits(query: str, per_source: dict[Source, list[SearchHit]]) -> list[SearchResult]:
+def merge_hits(query: str, ranked_lists: Iterable[list[SearchHit]]) -> list[SearchResult]:
     """Deduplicate across sources and score with reciprocal rank fusion.
 
     Each source's own ranking counts; a paper found by several sources ranks
@@ -136,7 +136,7 @@ def merge_hits(query: str, per_source: dict[Source, list[SearchHit]]) -> list[Se
     """
     groups: list[_Group] = []
     index: dict[str, _Group] = {}
-    for hits in per_source.values():
+    for hits in ranked_lists:
         for rank, hit in enumerate(hits):
             rrf = 1.0 / (RRF_K + rank + 1)
             group = next((index[k] for k in _keys(hit.paper) if k in index), None)
@@ -210,15 +210,31 @@ async def _run(
         return [], SourceStatus(source=connector.source, ok=False, error=str(exc)[:300])
 
 
+# Extra (AI-expanded) queries go only to OpenAlex: it has no tight rate limit.
+EXTRA_QUERY_SOURCE = Source.OPENALEX
+EXTRA_QUERY_LIMIT = 10
+
+
 async def search_sources(
     query: str,
     sources: Sequence[Source] | None = None,
     per_source_limit: int = 25,
     client: httpx.AsyncClient | None = None,
+    extra_queries: Sequence[str] = (),
 ) -> tuple[list[SearchResult], list[SourceStatus]]:
-    """Query the chosen sources in parallel. Results are cached for an hour."""
+    """Query the chosen sources in parallel. Results are cached for an hour.
+
+    `extra_queries` (from query expansion) are also run on OpenAlex, and their
+    hits join the ranking as extra ranked lists.
+    """
     chosen = [s for s in (sources or CONNECTORS) if s in CONNECTORS]
-    key = (" ".join(query.lower().split()), tuple(sorted(s.value for s in chosen)), per_source_limit)
+    extras = list(extra_queries) if EXTRA_QUERY_SOURCE in chosen else []
+    key = (
+        " ".join(query.lower().split()),
+        tuple(sorted(s.value for s in chosen)),
+        per_source_limit,
+        tuple(extras),
+    )
     cached = _cache.get(key)
     if cached and time.monotonic() - cached[0] < CACHE_TTL_SECONDS:
         return cached[1], cached[2]
@@ -227,15 +243,20 @@ async def search_sources(
     client = client or make_client()
     try:
         outcomes = await asyncio.gather(
-            *(_run(CONNECTORS[s], client, query, per_source_limit) for s in chosen)
+            *(_run(CONNECTORS[s], client, query, per_source_limit) for s in chosen),
+            *(_run(CONNECTORS[EXTRA_QUERY_SOURCE], client, q, EXTRA_QUERY_LIMIT) for q in extras),
         )
     finally:
         if own_client:
             await client.aclose()
 
-    per_source = {s: hits for s, (hits, _) in zip(chosen, outcomes)}
-    statuses = [status for _, status in outcomes]
-    results = merge_hits(query, per_source)
+    main, extra = outcomes[: len(chosen)], outcomes[len(chosen) :]
+    statuses = [status for _, status in main]
+    for _, status in extra:  # count expanded-query hits in OpenAlex's status
+        for st in statuses:
+            if st.source is EXTRA_QUERY_SOURCE and status.ok:
+                st.count += status.count
+    results = merge_hits(query, [hits for hits, _ in outcomes])
     remember(results)
     if any(st.ok for st in statuses):  # do not cache a total failure
         _cache[key] = (time.monotonic(), results, statuses)

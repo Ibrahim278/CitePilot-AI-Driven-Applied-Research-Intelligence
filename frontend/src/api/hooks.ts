@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { getHealth, getPaper, searchPapers, type SearchParams } from './client'
+import { ApiError, getHealth, getPaper, getSummary, postAnswer, searchPapers, type SearchParams } from './client'
 
 export function useHealth() {
   return useQuery({ queryKey: ['health'], queryFn: getHealth, retry: false })
@@ -21,5 +21,29 @@ export function usePaper(id: string) {
     queryFn: () => getPaper(id),
     enabled: id.length > 0,
     staleTime: 10 * 60 * 1000,
+  })
+}
+
+/** Do not retry errors that will not change (no key, no abstract, not found). */
+const retryUnlessClientError = (count: number, error: Error) =>
+  !(error instanceof ApiError && [404, 422, 503].includes(error.status)) && count < 1
+
+export function useSummary(id: string, enabled = true) {
+  return useQuery({
+    queryKey: ['summary', id],
+    queryFn: () => getSummary(id),
+    enabled: enabled && id.length > 0,
+    staleTime: Infinity,
+    retry: retryUnlessClientError,
+  })
+}
+
+export function useAnswer(q: string, paperIds: string[]) {
+  return useQuery({
+    queryKey: ['answer', q, paperIds],
+    queryFn: () => postAnswer(q, paperIds),
+    enabled: q.length >= 2 && paperIds.length > 0,
+    staleTime: Infinity,
+    retry: retryUnlessClientError,
   })
 }
