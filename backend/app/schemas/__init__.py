@@ -7,6 +7,7 @@ from app.schemas.paper import (
     Source,
     YearCount,
 )
+from app.schemas.search import SearchResponse, SearchResult, SourceStatus
 
 __all__ = [
     "Author",
@@ -14,6 +15,9 @@ __all__ = [
     "DisciplineCount",
     "Paper",
     "PaperMetrics",
+    "SearchResponse",
+    "SearchResult",
     "Source",
+    "SourceStatus",
     "YearCount",
 ]

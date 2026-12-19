@@ -15,6 +15,17 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 4: Saturday build, source connectors (2026-12-19)
+
+**Goal:** Start Saturday's build from ROADMAP.md: source connectors and `GET /search` (M1, F1, F2, F4).
+**Decisions:**
+- Each connector returns `Paper` plus that source's own `PaperMetrics`. `/search` returns `SearchResult` (paper, list of per-source metrics, score), so citation counts from OpenAlex and Semantic Scholar are never mixed. Sorting by citations reads OpenAlex first, then Semantic Scholar, and the UI must name the source.
+- Duplicates merge on DOI, arXiv ID, PubMed ID, then normalised title (20+ characters). Ranking uses reciprocal rank fusion across sources plus a small bonus for query words. The LLM query expansion and embedding rerank (afternoon block) will build on this.
+- Disciplines come from source field labels (OpenAlex topics, Semantic Scholar fields, arXiv `eess`, PubMed = health) plus keyword rules. Papers with no match are tagged Other.
+- Responses are cached in memory for an hour. A failing source is reported in `sources` and does not fail the search. The SQLite cache comes with the metrics block.
+**Changes:** `backend/app/sources/` (`base`, `openalex`, `semantic_scholar`, `arxiv`, `pubmed`, `disciplines`, `aggregate`), `schemas/search.py`, `api/search.py`, 16 new tests with recorded fixtures, `frontend/src/types/search.ts`, README.
+**Open questions / next steps:** The cloud dev container cannot reach the four APIs yet, so the connectors are tested only against fixtures; run one live search on the Mac. Next: core pages (Search, Results, Paper details).
+
 ## Session 3: FastAPI and React scaffold (2026-12-19)
 
 **Goal:** Do the Friday-night block from ROADMAP.md (milestone M0): starter backend and frontend that run, with tests.

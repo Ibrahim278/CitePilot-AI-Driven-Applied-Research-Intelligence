@@ -1,0 +1,29 @@
+<?xml version="1.0" ?>
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>67890</PMID>
+      <Article>
+        <Journal><Title>Journal of Orthopaedic Research</Title><JournalIssue><PubDate><MedlineDate>2018 Jan-Feb</MedlineDate></PubDate></JournalIssue></Journal>
+        <ArticleTitle>Implantable sensors to track <i>fracture</i> healing</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Bone fracture healing is hard to monitor.</AbstractText>
+          <AbstractText Label="RESULTS">Strain sensors on implants tracked healing in patients.</AbstractText>
+        </Abstract>
+        <AuthorList><Author><LastName>Smith</LastName><ForeName>Jane</ForeName><AffiliationInfo><Affiliation>Toronto General</Affiliation></AffiliationInfo></Author></AuthorList>
+      </Article>
+    </MedlineCitation>
+    <PubmedData><ArticleIdList><ArticleId IdType="pubmed">67890</ArticleId><ArticleId IdType="doi">10.2000/frac.1</ArticleId></ArticleIdList></PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>12345</PMID>
+      <Article>
+        <Journal><Title>J Neuroeng Rehabil</Title><JournalIssue><PubDate><Year>2019</Year></PubDate></JournalIssue></Journal>
+        <ArticleTitle>EMG controlled prosthetic hand grip.</ArticleTitle>
+        <AuthorList><Author><CollectiveName>Prosthetics Group</CollectiveName></Author></AuthorList>
+      </Article>
+    </MedlineCitation>
+    <PubmedData><ArticleIdList><ArticleId IdType="pubmed">12345</ArticleId></ArticleIdList></PubmedData>
+  </PubmedArticle>
+</PubmedArticleSet>

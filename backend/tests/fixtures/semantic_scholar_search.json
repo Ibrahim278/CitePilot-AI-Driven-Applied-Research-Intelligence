@@ -1,0 +1,37 @@
+{
+  "total": 2,
+  "data": [
+    {
+      "paperId": "abc",
+      "externalIds": {"DOI": "10.1000/bridge.2020", "ArXiv": "2001.00001"},
+      "title": "Fibre Optic Sensors for Structural Health Monitoring of Concrete Bridges",
+      "abstract": "We monitor concrete bridges with distributed fibre optic sensors and compare them with strain gauges over three years.",
+      "year": 2020,
+      "venue": "Engineering Structures",
+      "authors": [{"name": "Ayesha Khan"}, {"name": "Tom Lee"}, {"name": "Sara Ali"}],
+      "url": "https://www.semanticscholar.org/paper/abc",
+      "isOpenAccess": true,
+      "fieldsOfStudy": ["Engineering"],
+      "s2FieldsOfStudy": [{"category": "Engineering", "source": "s2-fos-model"}],
+      "citationCount": 50,
+      "influentialCitationCount": 4,
+      "referenceCount": 31
+    },
+    {
+      "paperId": "def",
+      "externalIds": {"PubMed": "12345"},
+      "title": "EMG controlled prosthetic hand grip",
+      "abstract": null,
+      "year": 2019,
+      "venue": "",
+      "authors": [],
+      "url": "https://www.semanticscholar.org/paper/def",
+      "isOpenAccess": false,
+      "fieldsOfStudy": ["Medicine"],
+      "s2FieldsOfStudy": [],
+      "citationCount": 120,
+      "influentialCitationCount": 9,
+      "referenceCount": 20
+    }
+  ]
+}

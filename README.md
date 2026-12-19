@@ -104,9 +104,9 @@ We chose React for a polished, responsive interface that we can keep growing aft
 
 A **FastAPI** service, also in Python, that does all the heavy lifting. The frontend only calls its endpoints.
 
-| Endpoint (planned) | Purpose |
+| Endpoint | Purpose |
 |---|---|
-| `POST /search` | Take a question, expand terms per discipline, search all sources in parallel, and return ranked papers tagged by field |
+| `GET /search` | **Built.** Search OpenAlex, Semantic Scholar, arXiv and PubMed in parallel, merge duplicates (DOI, arXiv ID, PubMed ID, then title), tag disciplines and rank. Filters: `disciplines`, `sources`, `year_from`, `year_to`, `open_access`; `sort` = relevance, citations or year. Citation counts stay per source. Query expansion per discipline comes with the LLM block. |
 | `POST /answer` | Return a source-backed RAG answer with inline citations (research assistant chat) |
 | `GET /papers/{id}` | Paper details and AI summary (objective, method, results, limitations) |
 | `GET /papers/{id}/metrics` | Citation count, influential citations, references, citations per year, field-normalised impact |
@@ -235,7 +235,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [x] Project setup, PRD and README
 - [x] Starter folders, CLAUDE.md and session log
 - [x] FastAPI and React app scaffold (`/health`, settings, Claude wrapper, `Paper` schema, routed page shell, tests)
-- [ ] Search connectors (arXiv, Semantic Scholar, PubMed, OpenAlex)
+- [x] Search connectors (arXiv, Semantic Scholar, PubMed, OpenAlex) and `GET /search`
 - [ ] Vector DB and cross-domain semantic search
 - [ ] Summaries and RAG answers with citations
 - [ ] Multi-page React app: Search, Results and Paper details pages

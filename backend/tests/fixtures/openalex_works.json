@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "id": "https://openalex.org/W111",
+      "doi": "https://doi.org/10.1000/Bridge.2020",
+      "display_name": "Fibre optic sensors for structural health monitoring of concrete bridges",
+      "publication_year": 2020,
+      "authorships": [
+        {"author": {"display_name": "Ayesha Khan"}, "institutions": [{"display_name": "NUST"}]},
+        {"author": {"display_name": "Tom Lee"}, "institutions": []}
+      ],
+      "primary_location": {"source": {"display_name": "Engineering Structures"}, "landing_page_url": "https://example.org/bridge"},
+      "abstract_inverted_index": {"We": [0], "monitor": [1], "concrete": [2], "bridges": [3], "with": [4], "sensors.": [5]},
+      "open_access": {"is_oa": true},
+      "ids": {"openalex": "https://openalex.org/W111", "pmid": "https://pubmed.ncbi.nlm.nih.gov/999"},
+      "topics": [{"subfield": {"display_name": "Civil and Structural Engineering"}, "field": {"display_name": "Engineering"}, "domain": {"display_name": "Physical Sciences"}}],
+      "cited_by_count": 42,
+      "counts_by_year": [{"year": 2022, "cited_by_count": 10}, {"year": 2021, "cited_by_count": 5}],
+      "referenced_works_count": 30
+    },
+    {
+      "id": "https://openalex.org/W222",
+      "doi": null,
+      "display_name": "Wearable strain gauges for bone fracture healing",
+      "publication_year": 2023,
+      "authorships": [],
+      "primary_location": null,
+      "abstract_inverted_index": null,
+      "open_access": {"is_oa": false},
+      "ids": {},
+      "topics": [],
+      "cited_by_count": 3,
+      "counts_by_year": [],
+      "referenced_works_count": 0
+    }
+  ]
+}
