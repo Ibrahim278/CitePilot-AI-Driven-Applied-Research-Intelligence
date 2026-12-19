@@ -14,21 +14,21 @@ Times below are Toronto time (where Ibrahim works), with PKT alongside. Mileston
 4. **Feature freeze at 9:30 AM Sunday (Toronto).** After that, only bug fixes, evaluation, deployment and the demo.
 5. **Free data sources only for the MVP:** arXiv, Semantic Scholar, PubMed and OpenAlex. IEEE Xplore and OpenReview are stretch goals.
 
-## Decisions needed before coding (Friday night)
+## Decisions (all confirmed by Ibrahim, 19 Dec)
 
-| Decision | Recommendation | Why |
+| Decision | Choice | Why |
 |---|---|---|
 | LLM provider | **Decided: Claude.** Claude Opus 5.5 (`claude-opus-5-5`) through the official `anthropic` Python SDK, called only from `backend/app/llm/`. Key in `ANTHROPIC_API_KEY`. | Ibrahim chose Claude (19 Dec). Opus 5.5 is the current default model ($4 in / $20 out per million tokens). Anthropic has no embeddings API, so embeddings stay local (next row). |
-| Embeddings | `sentence-transformers` `all-MiniLM-L6-v2`, run locally | No API key, small download, good enough for abstracts. |
-| Demo questions | Pick 3 from the PRD user stories (bone-fracture sensors, bridge degradation, prosthetic grip) | They each span two or three disciplines. |
-| Hosting | Frontend on Vercel, backend on Render | Free tiers, deploy from GitHub. |
+| Embeddings | **Decided:** `sentence-transformers` `all-MiniLM-L6-v2`, run locally | No API key, small download, good enough for abstracts. |
+| Demo questions | **Decided:** Pick 3 from the PRD user stories (bone-fracture sensors, bridge degradation, prosthetic grip) | They each span two or three disciplines. |
+| Hosting | **Decided:** Frontend on Vercel, backend on Render | Free tiers, deploy from GitHub. |
 | Semantic Scholar key | Request one now; work without it until it arrives | The keyless rate limit is low and shared. |
 
 ## Friday 18 December (tonight): set up
 
 | Toronto | PKT | Block | Deliverable | PRD |
 |---|---|---|---|---|
-| 10:30 PM to 12:30 AM | 8:30 to 10:30 AM Sat | **Decisions and scaffold** | Make the decisions above and add keys to `.env`. FastAPI app with `/health`, settings from `.env`, pytest running. Vite + React + TypeScript + Tailwind + React Router + TanStack Query app shell with empty pages. Common `Paper` and `PaperMetrics` schemas in Python, mirrored in `frontend/src/types/`. | M0 |
+| 10:30 PM to 12:30 AM | 8:30 to 10:30 AM Sat | **Decisions and scaffold** | Add keys to `.env`. FastAPI app with `/health`, settings from `.env`, pytest running. Vite + React + TypeScript + Tailwind + React Router + TanStack Query app shell with empty pages. Common `Paper` and `PaperMetrics` schemas in Python, mirrored in `frontend/src/types/`. | M0 |
 
 ## Saturday 19 December: build the MVP
 
