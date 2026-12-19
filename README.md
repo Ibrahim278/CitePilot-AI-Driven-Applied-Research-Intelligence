@@ -216,6 +216,10 @@ DATABASE_URL=sqlite:///./quillverge.sqlite3   # reviews and cache
 
 The Claude key needs API credit (Plans & Billing at platform.claude.com); a Claude chat subscription does not cover API use. Without a working key, search, metrics and reviews still work, and the AI panels say that AI is unavailable.
 
+## Deployment
+
+The backend deploys to Render from [`render.yaml`](render.yaml) and the frontend to Vercel. Step-by-step instructions, the environment variables and free-tier limits are in [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Project structure
 
 Starter folders exist for every component. Each one has a README that says what goes in it.

@@ -8,6 +8,7 @@ import { DisciplinePicker } from '../components/DisciplinePicker'
 import { ExpansionTerms } from '../components/ExpansionTerms'
 import { PaperCard } from '../components/PaperCard'
 import { SearchForm } from '../components/SearchForm'
+import { SlowHint } from '../components/SlowHint'
 import { SourceStatusBar } from '../components/SourceStatusBar'
 import { DISCIPLINE_LABELS, DISCIPLINES, type Discipline, type SearchResult, type SortBy } from '../types'
 
@@ -183,7 +184,12 @@ export default function ResultsPage() {
             </div>
           </div>
 
-          {isPending && <p className="mt-10 text-center text-gray-500">Searching four sources…</p>}
+          {isPending && (
+            <div className="mt-10">
+              <p className="text-center text-gray-500">Searching four sources…</p>
+              <SlowHint />
+            </div>
+          )}
           {isError && (
             <p className="mt-10 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
               The search failed: {error.message}. Is the backend running?

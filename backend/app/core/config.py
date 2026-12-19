@@ -21,6 +21,8 @@ class Settings(BaseSettings):
 
     # Comma-separated list of frontend origins allowed to call the API.
     cors_origins: str = "http://localhost:5173"
+    # Optional regex for more origins, e.g. Vercel previews: https://quillverge-.*\.vercel\.app
+    cors_origin_regex: str | None = None
 
     # LLM (Claude through the official anthropic SDK; see app/llm/).
     anthropic_api_key: str | None = None

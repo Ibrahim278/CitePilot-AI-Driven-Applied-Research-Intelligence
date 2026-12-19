@@ -39,7 +39,7 @@ class SortBy(str, Enum):
 _cache: dict[tuple, tuple[float, list[SearchResult], list[SourceStatus]]] = {}
 # Every paper seen in a search, by id, so Paper details opens instantly.
 _papers: dict[str, SearchResult] = {}
-MAX_REMEMBERED = 5000
+MAX_REMEMBERED = 3000
 
 
 def clear_cache() -> None:
