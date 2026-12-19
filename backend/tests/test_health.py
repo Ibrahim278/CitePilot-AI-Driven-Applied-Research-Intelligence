@@ -18,7 +18,7 @@ def test_cors_allows_configured_origin_and_regex(monkeypatch):
     from app.core.config import get_settings
     from app.main import create_app
 
-    monkeypatch.setenv("CORS_ORIGINS", "https://quillverge.vercel.app")
+    monkeypatch.setenv("CORS_ORIGINS", "https://quillverge.vercel.app/ , http://localhost:5173")  # trailing slash as typed
     monkeypatch.setenv("CORS_ORIGIN_REGEX", r"https://quillverge-.*\.vercel\.app")
     get_settings.cache_clear()
     with TestClient(create_app()) as api:

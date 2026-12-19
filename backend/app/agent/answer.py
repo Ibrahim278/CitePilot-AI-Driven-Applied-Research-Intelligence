@@ -24,7 +24,7 @@ def format_papers(papers: list[Paper]) -> str:
         fields = ", ".join(d.value for d in p.disciplines)
         blocks.append(
             f"[{n}] {p.title} ({meta}). Fields: {fields}.\n"
-            f"Abstract: {(p.abstract or 'No abstract available.')[:1500]}"
+            f"Abstract: {(p.abstract or 'No abstract available.')[:3000]}"
         )
     return "\n\n".join(blocks)
 
