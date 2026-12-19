@@ -91,7 +91,7 @@ Research, however, is split up by discipline. Each field has its own journals, d
 | F5 | **Automatic summaries** | For each paper, give objective, method, results and limitations. | Must |
 | F6 | **Source-backed answers (RAG)** | Generate the overall answer only from retrieved sources, with inline citations for each claim. | Must |
 | F7 | **Terminology translation** | Explain a technical term from one field in the language of another field. | Should |
-| F8 | **Interdisciplinary insight discovery** | Show how methods or results from one field could solve problems in another, and highlight unexplored gaps. | Should |
+| F8 | **Interdisciplinary insight discovery** | Show how methods or results from one field could solve problems in another, and highlight unexplored gaps. Built: the Insights page, from up to 12 top papers across fields, with every item cited. | Should |
 | F9 | **Citation generation** | Export references in IEEE, APA, Vancouver, BibTeX and other common formats. | Should |
 | F10 | **Research assistant chat** | Multi-turn chat that answers only from the papers in the current results or library, with inline citations. | Could |
 
@@ -107,10 +107,10 @@ Research, however, is split up by discipline. Each field has its own journals, d
 | F16 | **Human reviews and ratings** | Users give a 1 to 5 star rating and a short written review; the paper page shows the average rating and reviews. | Must |
 | F17 | **AI review** | LLM-generated assessment of strengths, weaknesses, limitations and how well the evidence supports the claims, based on the abstract and available text and clearly labelled as AI-generated. Shown next to the human reviews so users can compare them. | Must |
 | F18 | **Public peer reviews** | Add public peer reviews to the human reviews where a source offers them (for example OpenReview for conference papers). | Could |
-| F19 | **Topic analytics dashboard** | For a search, show publications per year by discipline, top-cited papers, citation growth, top authors and venues, and open-access share. | Should |
+| F19 | **Topic analytics dashboard** | For a search, show publications per year by discipline, top-cited papers, citation growth, top authors and venues, and open-access share. Built: computed in the browser from the search results. | Should |
 | F20 | **Citation network map** | Interactive graph of papers (sized by citations, coloured by discipline) and their citation links; click a node to open the paper. | Could |
 | F21 | **Paper comparison** | Compare two to four papers side by side: metrics table, overlaid citation trends and an AI-written summary of differences. | Could |
-| F22 | **Chart export** | Download any chart as a PNG image. | Could |
+| F22 | **Chart export** | Download any chart as a PNG image. Built for the Analytics charts. | Could |
 
 ### Organise
 

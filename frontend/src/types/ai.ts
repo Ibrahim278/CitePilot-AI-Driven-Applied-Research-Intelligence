@@ -1,6 +1,8 @@
 // Mirrors backend/app/schemas/ai.py. Keep the two in sync.
 // Everything here is AI-generated and must be labelled as such in the UI (CLAUDE.md rule 3).
 
+import type { Discipline } from './paper'
+
 export interface AIContent {
   ai_generated: true
   model: string
@@ -40,4 +42,21 @@ export interface AIReview extends AIContent {
   evidence: EvidenceStrength
   evidence_reason: string
   based_on: string
+}
+
+export interface InsightItem {
+  title: string
+  from_field: Exclude<Discipline, 'other'> | null
+  to_field: Exclude<Discipline, 'other'> | null
+  /** Plain text with [n] markers that match `Insights.citations`. */
+  text: string
+}
+
+/** Cross-field connections, transferable methods and research gaps (F8). */
+export interface Insights extends AIContent {
+  question: string
+  connections: InsightItem[]
+  methods: InsightItem[]
+  gaps: InsightItem[]
+  citations: Citation[]
 }

@@ -15,6 +15,18 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 11: Insights, Analytics and About pages (2026-12-19)
+
+**Goal:** Ibrahim asked to build the Insights, Analytics and About pages, and for ideas for new features.
+**Decisions:**
+- Insights (F8) is a new `POST /insights` endpoint. Claude reads up to 12 top papers with abstracts, picked in turn from each field so every field in the results is represented, and returns cross-field connections, transferable methods and research gaps. Every item must cite a retrieved paper: unknown [n] markers are removed and items that cite nothing are dropped. The page also lists papers already tagged with two or more fields, from the tags (not AI).
+- Analytics (F19, F22) is worked out in the browser from one search's results, so it needs no new endpoint: papers per year by field, citation growth (OpenAlex yearly counts only), field mix, top authors and venues, open-access share and the most-cited papers with each count's source. Charts download as PNG with their title, legend and source note.
+- Insights and Analytics use the search in the URL, or the latest saved search when there is none, and can switch to any saved search. Results links to both. Insights are saved in the browser history like AI answers.
+- About explains how QuillVerge works, each data source, how each metric is calculated, how AI content is labelled and where user data goes.
+- The four field colours stay as the brand colours. Orange and green are close for some colour-blind readers, so charts always carry a legend, tooltips and white gaps between stacked segments.
+**Changes:** `backend/app/insights/discover.py`, `backend/app/api/insights.py`, insight prompts and schemas, `frontend/src/pages/{Insights,Analytics,About}Page.tsx`, `frontend/src/charts/` (topic stats, stacked chart, PNG export), tests, README, PRD.
+**Open questions / next steps:** Check Insights live after merge (the cloud container has no Anthropic key). Ibrahim to pick which suggested features to build next.
+
 ## Session 10: Keep the Render backend awake (2026-12-19)
 
 **Goal:** Ibrahim asked to solve the Render free server going to sleep, so judges opening the site do not wait a minute for the first request.

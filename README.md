@@ -77,13 +77,13 @@ QuillVerge is an AI-powered, **multi-page research web app** that works across *
 | **Results** | Papers grouped by discipline, each card with a short summary, year, venue and citation count. Sort by relevance, citations or year, and filter by year range, open access or minimum citations. |
 | **Paper details** | Full AI summary, key metrics, citations-per-year chart, who cites it by discipline, human reviews and ratings alongside the AI review, term explanations, related papers and citation export. |
 | **History** | Your last 25 searches, saved in this browser with their results and AI answers. Open one to see it again instantly. |
-| **Insights** | Cross-field connections, transferable methods and unexplored research gaps for the current topic. |
-| **Analytics dashboard** | Topic-level graphs: publications over time per discipline, top-cited papers, citation growth, top authors and venues, open-access share. |
+| **Insights** | Cross-field connections, transferable methods and research gaps for a search, written by AI from the top papers of each field. Every insight cites the papers it comes from. Also lists papers already tagged with more than one field. |
+| **Analytics dashboard** | For a search: papers per year by field, citation growth (OpenAlex), field mix, top authors and venues, open-access share and the most-cited papers with their source. Each chart downloads as a PNG. |
 | **Citation network** | Interactive map of papers (sized by citations, coloured by discipline) and the links between them. |
 | **Compare** | Two to four papers side by side: metrics table, overlaid citation trends and AI-written differences. |
 | **Research assistant** | Chat that answers questions using only the papers in your results or library, with inline citations. |
 | **Library** | Saved collections, personal notes, bulk citation export. |
-| **About** | How QuillVerge works, data sources and how metrics are calculated. |
+| **About** | How QuillVerge works, each data source, how each metric is calculated, how AI content is labelled and where your data goes. |
 
 ### Who it is for
 
@@ -145,8 +145,8 @@ Citation metrics already come back with every paper from `/search` and `/papers/
 | `GET /papers/{id}/public-reviews` | **Built.** Reviews by others that are already published, with links: journal peer reviews, decision letters and author responses registered in Crossref, and preprint evaluations found through Europe PMC (Sciety). Most papers have none. |
 | `GET /papers/{id}/ai-review` | **Built.** AI review from the abstract: strengths, weaknesses, limitations and an evidence rating (strong, moderate, weak, unclear). Labelled AI-generated and never mixed with human reviews. |
 | `POST /translate-term` | *Planned.* Explain a term from one field in the language of another |
-| `POST /insights` | *Planned.* Suggest cross-field methods and unexplored research gaps |
-| `POST /analytics` | *Planned.* Topic-level statistics for the dashboard |
+| `POST /insights` | **Built.** Cross-field connections, transferable methods and research gaps from the papers whose ids you pass (2 to 12). Every item cites at least one of them; items that cite nothing are dropped. Labelled AI-generated. |
+| `POST /analytics` | *Not needed.* The Analytics page works out its statistics in the browser from the search results. |
 | `POST /network` | *Planned.* Nodes and links for the citation network map |
 | `POST /compare` | *Planned.* Side-by-side metrics and differences for two to four papers |
 | `GET/POST /library` | *Planned.* Saved collections and notes |
@@ -298,7 +298,8 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [x] Summaries and RAG answers with citations
 - [x] Multi-page React app: Search, Results and Paper details pages
 - [x] Citation metrics and citations-per-year charts
-- [ ] Terminology translation and insight discovery
+- [x] Insight discovery (Insights page)
+- [ ] Terminology translation
 - [x] Human and AI reviews, plus published peer reviews by others
 - [ ] Citation export (IEEE, APA, Vancouver, BibTeX)
 - [x] Search history saved in the browser
@@ -307,7 +308,8 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 
 **Stretch goals**
 
-- [ ] Analytics dashboard and citation network map
+- [x] Analytics dashboard with PNG chart export
+- [ ] Citation network map
 - [ ] Compare page
 - [ ] Library with collections and notes
 - [ ] Research assistant chat

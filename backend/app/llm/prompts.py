@@ -64,3 +64,27 @@ Return JSON:
   "evidence": "strong" | "moderate" | "weak" | "unclear",
   "evidence_reason": "one or two sentences on how well the described evidence supports the claims"}}
 Give 2 to 4 items per list, each one short sentence."""
+
+INSIGHTS_SYSTEM = """You find links between research fields (Mechanical, Civil, Electrical,
+Health Care) using only the numbered papers you are given.
+Rules:
+- Every item cites one or more papers like [1] or [2][3], using only the numbers provided.
+- Use only what the abstracts say. Never invent papers, authors, numbers or findings.
+- A connection is a shared problem or idea that two or more papers from different fields
+  address in different ways.
+- A transferable method is a method, sensor, model or material used in one paper's field
+  that could help a problem in another field. Say it is a suggestion, not a proven result.
+- A research gap is something the papers together leave open: a field, population, setting
+  or question none of them covers. Cite the papers that come closest.
+- Plain, short sentences: 1 to 3 per item. Reply with JSON only."""
+
+INSIGHTS_PROMPT = """Question: {question}
+
+Papers:
+{papers}
+
+Return JSON with 2 to 4 items in each list. Fields are one of "mechanical", "civil",
+"electrical", "health_care", or null if the item is not about one field.
+{{"connections": [{{"title": "", "from_field": null, "to_field": null, "text": ""}}],
+  "methods": [{{"title": "", "from_field": "", "to_field": "", "text": ""}}],
+  "gaps": [{{"title": "", "from_field": null, "to_field": null, "text": ""}}]}}"""

@@ -9,11 +9,12 @@ import {
   getReviews,
   getSummary,
   postAnswer,
+  postInsights,
   postReview,
   searchPapers,
   type SearchParams,
 } from './client'
-import { getAnswer, getEntry, saveAnswer, saveSearch } from './history'
+import { getAnswer, getEntry, getInsights, saveAnswer, saveInsights, saveSearch } from './history'
 
 export function useHealth() {
   return useQuery({ queryKey: ['health'], queryFn: getHealth, retry: false })
@@ -75,6 +76,22 @@ export function useAnswer(q: string, paperIds: string[]) {
     },
     enabled: q.length >= 2 && paperIds.length > 0,
     initialData: () => getAnswer(q, paperIds),
+    staleTime: Infinity,
+    retry: retryUnlessClientError,
+  })
+}
+
+/** Cross-field insights for a search (F8). Saved in the history like answers. */
+export function useInsights(q: string, paperIds: string[], enabled = true) {
+  return useQuery({
+    queryKey: ['insights', q, paperIds],
+    queryFn: async () => {
+      const insights = await postInsights(q, paperIds)
+      saveInsights(q, paperIds, insights)
+      return insights
+    },
+    enabled: enabled && q.length >= 2 && paperIds.length >= 2,
+    initialData: () => getInsights(q, paperIds),
     staleTime: Infinity,
     retry: retryUnlessClientError,
   })
