@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { usePaper } from '../api/hooks'
 import { CitationsByYearChart } from '../charts/CitationsByYearChart'
 import { AiSummary } from '../components/AiSummary'
+import { CitePanel } from '../components/CitePanel'
 import { DisciplineBadge } from '../components/DisciplineBadge'
 import { ReviewsSection } from '../components/ReviewsSection'
 import { formatFetched, primaryMetrics, SOURCE_LABELS, type Paper, type PaperMetrics } from '../types'
@@ -147,6 +148,11 @@ export default function PaperPage() {
           <CitationsByYearChart data={yearly.citations_by_year} />
         </section>
       )}
+
+      <section className="mt-8" aria-label="Cite this paper">
+        <h2 className="mb-3 text-lg font-semibold text-gray-900">Cite this paper</h2>
+        <CitePanel papers={[paper]} />
+      </section>
 
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-semibold text-gray-900">Reviews</h2>

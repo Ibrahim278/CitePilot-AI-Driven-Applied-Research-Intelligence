@@ -301,7 +301,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [x] Insight discovery (Insights page)
 - [ ] Terminology translation
 - [x] Human and AI reviews, plus published peer reviews by others
-- [ ] Citation export (IEEE, APA, Vancouver, BibTeX)
+- [x] Citation export (APA, IEEE, Vancouver, BibTeX)
 - [x] Search history saved in the browser
 - [x] Deployed: Vercel frontend and Render backend
 - [ ] Demo and evaluation results
