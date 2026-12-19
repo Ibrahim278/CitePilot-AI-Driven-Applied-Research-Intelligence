@@ -8,7 +8,7 @@
 
 Built for the **Pak Angels Hackathon**. See the full [Product Requirements Document](PRD.md).
 
-**Try it live:** [quillverge-ai.vercel.app](https://quillverge-ai.vercel.app) (API: [quillverge-api.onrender.com/docs](https://quillverge-api.onrender.com/docs)). The backend runs on a free server that sleeps when idle, so the first search after a quiet spell can take up to a minute. See [Deployment](#deployment).
+**Try it live:** [quillverge-ai.vercel.app](https://quillverge-ai.vercel.app) (API: [quillverge-api.onrender.com/docs](https://quillverge-api.onrender.com/docs)). The backend runs on a free Render server; a scheduled GitHub Action pings it every 10 minutes so it does not fall asleep. See [Deployment](#deployment).
 
 ---
 
@@ -235,7 +235,7 @@ QuillVerge is live:
 
 **What to expect on the free tiers**
 
-- The backend sleeps after 15 minutes without traffic. The first request after that takes up to a minute; the Results page says so if a search runs long.
+- Render's free tier sleeps after 15 minutes without traffic, which makes the next request take up to a minute. A GitHub Actions workflow (`keep-render-awake.yml`) pings `/health` every 10 minutes to prevent this. If it ever does sleep, the Results page says so when a search runs long.
 - A new search takes about 20 seconds on the free CPU (four sources, query expansion and the embedding rerank), and the AI answer about 13 seconds more. Repeating a search takes under a second.
 - Every deploy or restart wipes the server's SQLite file, so reader reviews and the server cache reset. Search history is kept in the browser, so it survives this.
 - Before a demo, open the site a few minutes early and run each demo question once to warm the caches.
