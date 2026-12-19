@@ -18,7 +18,7 @@ Times below are Toronto time (where Ibrahim works), with PKT alongside. Mileston
 
 | Decision | Recommendation | Why |
 |---|---|---|
-| LLM provider | Groq (free tier, Llama models), behind `backend/app/llm/` so it can be swapped | Free, fast, and the prototype we build on already uses it. Switch to Claude later if a key is available. |
+| LLM provider | **Decided: Claude.** Claude Opus 5.5 (`claude-opus-5-5`) through the official `anthropic` Python SDK, called only from `backend/app/llm/`. Key in `ANTHROPIC_API_KEY`. | Ibrahim chose Claude (19 Dec). Opus 5.5 is the current default model ($4 in / $20 out per million tokens). Anthropic has no embeddings API, so embeddings stay local (next row). |
 | Embeddings | `sentence-transformers` `all-MiniLM-L6-v2`, run locally | No API key, small download, good enough for abstracts. |
 | Demo questions | Pick 3 from the PRD user stories (bone-fracture sensors, bridge degradation, prosthetic grip) | They each span two or three disciplines. |
 | Hosting | Frontend on Vercel, backend on Render | Free tiers, deploy from GitHub. |
@@ -73,7 +73,7 @@ Never cut: real citations only (no invented papers), metric source labels, and A
 | Risk | Early sign | Response |
 |---|---|---|
 | Semantic Scholar rate limits (HTTP 429) | Searches fail or slow down | Cache every response in SQLite; fall back to OpenAlex for metrics. |
-| LLM is slow or hits limits | Summaries take more than 30 seconds | Summarise only the top 5 papers on Results; generate the rest when a paper is opened. |
+| LLM is slow, hits limits or costs too much | Summaries take more than 30 seconds, or spend climbs | Summarise only the top 5 papers on Results and generate the rest when a paper is opened; cache every summary and AI review in SQLite; use `low` effort for summaries. |
 | Render free tier sleeps | First request after idle takes 30+ seconds | Open the site a few minutes before the demo; mention it in the README. |
-| `sentence-transformers` is too heavy for Render free tier | Deploy runs out of memory | Use the LLM provider's embeddings or skip semantic rerank on the hosted version. |
+| `sentence-transformers` is too heavy for Render free tier | Deploy runs out of memory | Use a smaller embedding model or skip semantic rerank on the hosted version. |
 | Deployment eats the evening | Saturday deploy not done by midnight | Submit with local setup plus demo video; retry deploy Sunday morning. |
