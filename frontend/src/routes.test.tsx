@@ -506,3 +506,22 @@ test('compare page shows metrics side by side, trends and a cited AI comparison'
   const post = fetchMock.mock.calls.find((c) => String(c[0]).endsWith('/compare'))
   expect(JSON.parse(String(post?.[1]?.body))).toEqual({ paper_ids: [bridge.paper.id, fracture.paper.id] })
 })
+
+test('network page draws the papers and their OpenAlex links', async () => {
+  saveSearch({ q: 'bridge sensors', limit: 60 }, twoFields)
+  const { fetchMock } = renderAt('/network?q=bridge%20sensors', (url) =>
+    url.endsWith('/network')
+      ? json({
+          links: [{ source: fracture.paper.id, target: bridge.paper.id, kind: 'cites', weight: 1 }],
+          resolved: [bridge.paper.id, fracture.paper.id],
+          source: 'openalex',
+          fetched_at: '2026-12-19T21:00:00Z',
+        })
+      : json({}, 404),
+  )
+  expect(await screen.findByText(/1 citation link and 0 shared-reference links among 2 papers/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: `${bridge.paper.title}, 2020` })).toBeInTheDocument()
+  expect(screen.getByText(/OpenAlex knew 2 of the 2 papers/)).toBeInTheDocument()
+  const post = fetchMock.mock.calls.find((c) => String(c[0]).endsWith('/network'))
+  expect(JSON.parse(String(post?.[1]?.body)).paper_ids).toEqual([bridge.paper.id, fracture.paper.id])
+})

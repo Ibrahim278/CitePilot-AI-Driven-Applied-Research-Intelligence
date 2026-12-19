@@ -5,6 +5,7 @@ import type {
   Answer,
   Comparison,
   Insights,
+  Network,
   Discipline,
   PaperSummary,
   PublicReviews,
@@ -130,3 +131,6 @@ export function getTerms(id: string, to: Discipline, term?: string): Promise<Ter
 
 export const postCompare = (paperIds: string[]): Promise<Comparison> =>
   apiPost<Comparison>('/compare', { paper_ids: paperIds })
+
+export const postNetwork = (paperIds: string[]): Promise<Network> =>
+  apiPost<Network>('/network', { paper_ids: paperIds })

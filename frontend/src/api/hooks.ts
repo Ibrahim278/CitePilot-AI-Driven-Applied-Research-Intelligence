@@ -12,6 +12,7 @@ import {
   postAnswer,
   postCompare,
   postInsights,
+  postNetwork,
   postReview,
   searchPapers,
   type SearchParams,
@@ -162,5 +163,16 @@ export function useComparison(paperIds: string[]) {
     enabled: paperIds.length >= 2,
     staleTime: Infinity,
     retry: retryUnlessClientError,
+  })
+}
+
+/** Citation links among a search's papers (F20), from OpenAlex. */
+export function useNetwork(paperIds: string[]) {
+  return useQuery({
+    queryKey: ['network', paperIds],
+    queryFn: () => postNetwork(paperIds),
+    enabled: paperIds.length >= 2,
+    staleTime: Infinity,
+    retry: false,
   })
 }
