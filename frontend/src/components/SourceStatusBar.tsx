@@ -7,7 +7,7 @@ export function SourceStatusBar({ sources, tookMs }: { sources: SourceStatus[]; 
         <span
           key={s.source}
           className="inline-flex items-center gap-1.5"
-          title={s.ok ? `${s.count} papers` : (s.error ?? 'Failed')}
+          title={s.ok ? `${s.count} paper${s.count === 1 ? '' : 's'}` : (s.error ?? 'Failed')}
         >
           <span className={`h-2 w-2 rounded-full ${s.ok ? 'bg-green-500' : 'bg-amber-500'}`} aria-hidden="true" />
           {SOURCE_LABELS[s.source]} {s.ok ? `(${s.count})` : '(unavailable)'}

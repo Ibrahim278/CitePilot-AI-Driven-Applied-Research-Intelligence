@@ -12,6 +12,8 @@ import { SlowHint } from '../components/SlowHint'
 import { SourceStatusBar } from '../components/SourceStatusBar'
 import { DISCIPLINE_LABELS, DISCIPLINES, type Discipline, type SearchResult, type SortBy } from '../types'
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
 const SORTS: { value: SortBy; label: string }[] = [
   { value: 'relevance', label: 'Relevance' },
   { value: 'citations', label: 'Citations' },
@@ -209,7 +211,7 @@ export default function ResultsPage() {
           {data && data.results.length > 0 && (
             <div className={`mt-6 ${isFetching ? 'opacity-60' : ''}`}>
               <p className="mb-3 text-sm text-gray-600">
-                {data.total} papers
+                {plural(data.total, 'paper')}
                 {DISCIPLINES.filter((d) => counts[d]).length > 0 && ' across '}
                 {DISCIPLINES.filter((d) => counts[d])
                   .map((d) => `${DISCIPLINE_LABELS[d]} (${counts[d]})`)
@@ -228,7 +230,7 @@ export default function ResultsPage() {
                     <section key={d} aria-labelledby={`field-${d}`}>
                       <h2 id={`field-${d}`} className="mb-3 flex items-center gap-2 text-lg font-semibold text-gray-900">
                         <DisciplineBadge discipline={d} />
-                        <span className="text-sm font-normal text-gray-500">{rs.length} papers</span>
+                        <span className="text-sm font-normal text-gray-500">{plural(rs.length, 'paper')}</span>
                       </h2>
                       <div className="space-y-3">
                         {rs.slice(0, 8).map((r) => (
@@ -241,7 +243,7 @@ export default function ResultsPage() {
                           onClick={() => update({ disciplines: [d], view: 'list' })}
                           className="mt-2 text-sm text-brand-700 hover:underline"
                         >
-                          Show all {rs.length} {DISCIPLINE_LABELS[d]} papers
+                          Show all {rs.length} {DISCIPLINE_LABELS[d]} {rs.length === 1 ? 'paper' : 'papers'}
                         </button>
                       )}
                     </section>
