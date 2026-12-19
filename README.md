@@ -18,7 +18,24 @@ Many important breakthroughs happen where fields meet: biomedical devices (Healt
 
 QuillVerge is an AI-powered, **multi-page research web app** that works across **Mechanical, Civil, Electrical and Health Care**. You ask a research question in plain language. QuillVerge searches several sources at once (such as IEEE Xplore, PubMed, arXiv, Semantic Scholar and OpenAlex), finds relevant studies from different disciplines, explains them in a common language, and shows how much impact each paper has had through citation metrics, reviews, graphs and visuals.
 
-### Key features
+### What works today
+
+| | |
+|---|---|
+| **Search across four fields** | One question searches OpenAlex, Semantic Scholar, arXiv and PubMed at once. Claude adds each field's own terms (for example "structural health monitoring" for Civil), duplicates are merged, and local embeddings rank papers by meaning. |
+| **Results by field** | Papers grouped by Mechanical, Civil, Electrical and Health Care, or as one ranked list. Sort by relevance, citations or year; filter by field, year range, minimum citations and open access. |
+| **Cited AI answer** | An answer at the top of Results, written only from the top 8 papers. Every claim links to a retrieved paper; citations that do not match one are removed. |
+| **Paper details** | Authors, venue, DOI / arXiv / PubMed links, abstract, an AI summary (objective, method, results, limitations), citation metrics per source with fetch time, and a citations-per-year chart. |
+| **Reviews** | Published peer reviews by others (from Crossref and Europe PMC, with links), reader reviews with 1 to 5 stars, and an AI review of strengths, weaknesses, limitations and evidence, shown apart and clearly labelled. |
+| **Honest by design** | No invented papers or reviews. Every metric names its source and fetch time, citation counts from different sources are never mixed, and all AI content is labelled. If Claude is unavailable, search still works. |
+
+![Results page: papers grouped by field](docs/screenshots/results-page.png)
+
+![Paper details: metrics per source and citations per year](docs/screenshots/paper-page.png)
+
+![Reviews: published reviews by others, reader reviews and the AI review](docs/screenshots/published-reviews.png)
+
+### Key features (full plan)
 
 **Search and understanding**
 
@@ -36,7 +53,7 @@ QuillVerge is an AI-powered, **multi-page research web app** that works across *
 - **Field-normalised impact**: compares a paper's citations with others from the same field and year, where the data source provides it.
 - **Interdisciplinary reach**: shows which disciplines cite a paper, so you can see how far an idea has travelled beyond its home field.
 - **Human and AI reviews**: every paper page shows two kinds of review side by side.
-  - **Human reviews**: 1 to 5 star ratings and written reviews from QuillVerge users, plus public peer reviews where available (for example from OpenReview).
+  - **Human reviews**: 1 to 5 star ratings and written reviews from QuillVerge users, plus peer reviews that journals and preprint platforms have published (from Crossref and Europe PMC).
   - **AI reviews**: an AI-generated critical review of the paper's strengths, weaknesses, limitations and how well the evidence supports its claims, clearly labelled as AI-generated.
 - **Topic analytics dashboard**: publications per year by discipline, most-cited papers, top authors and venues, and open-access share for any search.
 - **Paper comparison**: put two to four papers side by side with their metrics and citation trends.
@@ -72,13 +89,17 @@ Students, engineers, healthcare professionals and researchers who want to find n
 
 ```mermaid
 flowchart LR
-    Q([Plain-language question]) --> P[LLM query planner<br/>expands terms per field]
-    P --> S[Parallel search<br/>arXiv · Semantic Scholar · PubMed · IEEE · OpenAlex]
-    S --> V[(Vector DB<br/>semantic matching)]
-    S --> M[Metrics service<br/>citations · trends · reviews]
-    V --> L[LLM + RAG<br/>summaries · term translation · insights]
-    L --> UI[Multi-page React app<br/>results · charts · network · library]
+    Q([Plain-language question]) --> P[Claude query expansion<br/>terms per field]
+    P --> S[Parallel search<br/>OpenAlex · Semantic Scholar · arXiv · PubMed]
+    S --> D[Merge duplicates<br/>tag disciplines]
+    D --> R[Local embeddings<br/>rerank by meaning]
+    R --> L[Claude + RAG<br/>cited answer · summaries · AI review]
+    D --> M[Metrics per source<br/>citations · trends]
+    D --> PR[Published reviews<br/>Crossref · Europe PMC]
+    L --> UI[React app<br/>results · paper details · reviews]
     M --> UI
+    PR --> UI
+    DB[(SQLite cache<br/>and reader reviews)] -.-> UI
 ```
 
 ## Tech stack
@@ -86,13 +107,13 @@ flowchart LR
 | Layer | Technology |
 |---|---|
 | Languages | **Python 3.10+** (backend), **TypeScript** (frontend) |
-| AI model | **Large Language Model** via API (provider kept swappable) |
+| AI model | **Claude Opus 5.5** through the official `anthropic` Python SDK, called only from `backend/app/llm/` so the provider can be swapped |
 | Retrieval | Local `all-MiniLM-L6-v2` embeddings (fastembed, ONNX) that rerank results by meaning; vectors kept in memory, ChromaDB only if we outgrow that |
 | Frontend | **React** (with Vite), React Router for pages, Tailwind CSS for styling |
 | Charts and visuals | Recharts for line and bar charts, a force-directed graph library (such as react-force-graph or Cytoscape.js) for the citation network |
 | Backend | **FastAPI** REST API |
-| App database | SQLite (via SQLAlchemy) for the library, notes, reviews and cached metrics |
-| Data sources | arXiv, Semantic Scholar, PubMed, IEEE Xplore, OpenAlex (citation counts by year), OpenReview (public peer reviews) |
+| App database | SQLite (standard library `sqlite3`) for reader reviews and a cache of papers, metrics and AI output |
+| Data sources | **Built:** OpenAlex (citations per year), Semantic Scholar, arXiv, PubMed, Crossref and Europe PMC (published peer reviews). **Planned:** IEEE Xplore if a key arrives. OpenReview is left out because its API asks guests to pass a browser challenge. |
 
 ### Frontend
 
@@ -104,25 +125,28 @@ We chose React for a polished, responsive interface that we can keep growing aft
 
 A **FastAPI** service, also in Python, that does all the heavy lifting. The frontend only calls its endpoints.
 
+Citation metrics already come back with every paper from `/search` and `/papers/{id}`. Full details are in the interactive docs at `/docs`.
+
 | Endpoint | Purpose |
 |---|---|
-| `GET /search` | **Built.** Search OpenAlex, Semantic Scholar, arXiv and PubMed in parallel, merge duplicates (DOI, arXiv ID, PubMed ID, then title), tag disciplines and rank. Filters: `disciplines`, `sources`, `year_from`, `year_to`, `open_access`, `min_citations`; `sort` = relevance, citations or year. Citation counts stay per source. Query expansion per discipline comes with the LLM block. |
+| `GET /health` | **Built.** API version and whether the Claude key is set. |
+| `GET /search` | **Built.** Search OpenAlex, Semantic Scholar, arXiv and PubMed in parallel, merge duplicates (DOI, arXiv ID, PubMed ID, then title), tag disciplines and rank. Filters: `disciplines`, `sources`, `year_from`, `year_to`, `open_access`, `min_citations`; `sort` = relevance, citations or year. Claude adds field-specific queries (`expand`) and local embeddings rerank by meaning (`semantic`). Citation counts stay per source. |
 | `POST /answer` | **Built.** Source-backed answer with inline [n] citations, written only from the papers whose ids you pass (the top results). Markers that do not match a passed paper are removed. |
-| `GET /papers/{id}` | **Built.** One paper by QuillVerge id (`doi:…`, `arxiv:…`, `pmid:…`), with per-source metrics. Papers seen in a recent search load instantly. AI summary comes with the LLM block. |
+| `GET /papers/{id}` | **Built.** One paper by QuillVerge id (`doi:…`, `arxiv:…`, `pmid:…`), with per-source metrics. Papers seen in a recent search load instantly, and opened papers are cached in SQLite for a day. |
 | `GET /papers/{id}/summary` | **Built.** AI summary (objective, method, results, limitations) from the abstract, labelled AI-generated. |
-| `GET /papers/{id}/metrics` | Citation count, influential citations, references, citations per year, field-normalised impact |
-| `GET /papers/{id}/citing` | Papers that cite this one, with their disciplines (for interdisciplinary reach) |
-| `GET /papers/{id}/reviews` | **Built.** Human reviews: average stars, count and each review. Stored in SQLite. Public peer reviews are a stretch goal. |
+| `GET /papers/{id}/metrics` | *Planned.* Citation count, influential citations, references, citations per year, field-normalised impact |
+| `GET /papers/{id}/citing` | *Planned.* Papers that cite this one, with their disciplines (for interdisciplinary reach) |
+| `GET /papers/{id}/reviews` | **Built.** Human reviews: average stars, count and each review. Stored in SQLite. |
 | `POST /papers/{id}/reviews` | **Built.** Add a 1 to 5 star rating, text and an optional name. Only papers a source can return can be reviewed. |
 | `GET /papers/{id}/public-reviews` | **Built.** Reviews by others that are already published, with links: journal peer reviews, decision letters and author responses registered in Crossref, and preprint evaluations found through Europe PMC (Sciety). Most papers have none. |
 | `GET /papers/{id}/ai-review` | **Built.** AI review from the abstract: strengths, weaknesses, limitations and an evidence rating (strong, moderate, weak, unclear). Labelled AI-generated and never mixed with human reviews. |
-| `POST /translate-term` | Explain a term from one field in the language of another |
-| `POST /insights` | Suggest cross-field methods and unexplored research gaps |
-| `POST /analytics` | Topic-level statistics for the dashboard |
-| `POST /network` | Nodes and links for the citation network map |
-| `POST /compare` | Side-by-side metrics and differences for two to four papers |
-| `GET/POST /library` | Saved collections and notes |
-| `POST /citations` | Format selected papers as IEEE, APA, Vancouver or BibTeX |
+| `POST /translate-term` | *Planned.* Explain a term from one field in the language of another |
+| `POST /insights` | *Planned.* Suggest cross-field methods and unexplored research gaps |
+| `POST /analytics` | *Planned.* Topic-level statistics for the dashboard |
+| `POST /network` | *Planned.* Nodes and links for the citation network map |
+| `POST /compare` | *Planned.* Side-by-side metrics and differences for two to four papers |
+| `GET/POST /library` | *Planned.* Saved collections and notes |
+| `POST /citations` | *Planned.* Format selected papers as IEEE, APA, Vancouver or BibTeX |
 
 Inside the backend: source connectors, a metrics service that merges and caches citation data, an embedding layer that reranks results by meaning, the LLM agent that plans queries and reasons over results, the review store, and the citation formatter.
 
@@ -146,7 +170,7 @@ Targets are in the [PRD](PRD.md#11-evaluation-and-success-metrics).
 
 ## Getting started
 
-> The starter apps are set up (a `/health` endpoint and empty pages). Features land through Saturday 19 December; see [ROADMAP.md](ROADMAP.md).
+> Search, Results, Paper details, AI answers and summaries, and all three kinds of review work today. The remaining features are scheduled in [ROADMAP.md](ROADMAP.md).
 
 ```bash
 git clone https://github.com/Ibrahim278/QuillVerge-AI-Applied-Research-Intelligence.git
@@ -161,8 +185,8 @@ Prerequisites: Python 3.10+ and Node.js 24 (22.22+ also works; the frontend test
 cp .env.example .env   # then add your API keys
 cd backend
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-uvicorn app.main:app --reload
+pip install -r requirements-dev.txt   # about 200 MB; no torch needed
+uvicorn app.main:app --reload        # first search downloads the 90 MB embedding model once
 pytest                 # run the tests
 ```
 
@@ -178,13 +202,19 @@ npm test               # also: npm run lint, npm run build
 Environment variables (one `.env` at the repo root serves both apps):
 
 ```env
-ANTHROPIC_API_KEY=your_anthropic_api_key   # Claude Opus 5.5 for summaries, answers and AI reviews
-SEMANTIC_SCHOLAR_API_KEY=optional
-OPENALEX_EMAIL=optional  # joins OpenAlex's faster "polite pool"
+ANTHROPIC_API_KEY=your_anthropic_api_key   # Claude Opus 5.5 for query expansion, answers, summaries and AI reviews
+SEMANTIC_SCHOLAR_API_KEY=recommended   # without it, Semantic Scholar rate-limits most searches
+OPENALEX_EMAIL=optional  # joins the faster "polite pool" of OpenAlex and Crossref
 IEEE_XPLORE_API_KEY=optional
 NCBI_API_KEY=optional   # PubMed
 VITE_API_URL=http://localhost:8000   # where the frontend finds the backend
+# Optional switches
+QUERY_EXPANSION=true    # Claude adds field-specific search terms
+SEMANTIC_RERANK=true    # local embeddings rerank results by meaning
+DATABASE_URL=sqlite:///./quillverge.sqlite3   # reviews and cache
 ```
+
+The Claude key needs API credit (Plans & Billing at platform.claude.com); a Claude chat subscription does not cover API use. Without a working key, search, metrics and reviews still work, and the AI panels say that AI is unavailable.
 
 ## Project structure
 
@@ -207,20 +237,20 @@ QuillVerge/
 │   │   ├── api/               # FastAPI routers
 │   │   ├── agent/             # Query planner and reasoning loop
 │   │   ├── llm/               # Swappable LLM provider wrapper and prompts
-│   │   ├── sources/           # arXiv, Semantic Scholar, PubMed, OpenAlex, IEEE, OpenReview
-│   │   ├── retrieval/         # Embeddings and vector DB
+│   │   ├── sources/           # OpenAlex, Semantic Scholar, arXiv, PubMed; merge and rank
+│   │   ├── retrieval/         # Local embeddings and semantic rerank
 │   │   ├── metrics/           # Citation metrics: merge, normalise, cache
-│   │   ├── reviews/           # Human reviews and AI reviews
+│   │   ├── reviews/           # Published reviews (Crossref, Europe PMC) and AI reviews
 │   │   ├── insights/          # Cross-field insights and term translation
 │   │   ├── analytics/         # Topic dashboard and citation network data
 │   │   ├── citations/         # IEEE / APA / Vancouver / BibTeX formatting
-│   │   ├── db/                # SQLite models: library, notes, reviews, cache
+│   │   ├── db/                # SQLite store: reader reviews and cache
 │   │   ├── schemas/           # Pydantic models
 │   │   └── core/              # Settings and logging
 │   ├── tests/
 │   └── requirements.txt
 ├── eval/                      # Evaluation questions, scripts and results
-├── docs/                      # Extra documentation
+├── docs/                      # Extra documentation and screenshots
 ├── .env.example               # Environment variable template
 ├── CLAUDE.md                  # Guidance for Claude Code and contributors
 ├── SESSIONS.md                # Log of work sessions and decisions
@@ -241,9 +271,9 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [x] Cross-domain semantic search (AI query expansion and embedding rerank)
 - [x] Summaries and RAG answers with citations
 - [x] Multi-page React app: Search, Results and Paper details pages
-- [ ] Citation metrics and citations-per-year charts
+- [x] Citation metrics and citations-per-year charts
 - [ ] Terminology translation and insight discovery
-- [x] Human and AI reviews
+- [x] Human and AI reviews, plus published peer reviews by others
 - [ ] Citation export (IEEE, APA, Vancouver, BibTeX)
 - [ ] Demo and evaluation results
 
@@ -253,7 +283,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [ ] Compare page
 - [ ] Library with collections and notes
 - [ ] Research assistant chat
-- [ ] IEEE Xplore connector and OpenReview peer reviews
+- [ ] IEEE Xplore connector
 
 ## Acknowledgements
 
