@@ -25,6 +25,7 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 - **Cited answer** (`POST /answer` with the question and paper ids, `effort: medium`): the frontend sends the top 8 papers by relevance that have abstracts. The backend numbers them, removes any [n] that is not one of them, and rejects an answer that cites none. Each [n] in the UI links to that paper.
 - All AI content carries `ai_generated`, the model and the time, and the UI shows an "AI-generated" label. Everything is cached in memory for now.
 - Plain `pytest` now works (`pythonpath = .` in `pytest.ini`); it failed on Ibrahim's Mac.
+- A live test on the Mac found that any Anthropic API error (there: "credit balance is too low") crashed `/search` with a 500. The LLM wrapper now turns every `anthropic.APIError` into `LLMError`, so search carries on without expansion and the AI panels show the reason.
 **Changes:** `backend/app/retrieval/` (`embeddings`, `rerank`), `backend/app/agent/` (`expand`, `summarize`, `answer`, `json_reply`), `llm/prompts.py`, `schemas/ai.py`, `api/answer.py`, summary route, 17 new tests with a fake LLM and embedder. Frontend: `AiLabel`, `AiAnswerPanel`, `ExpansionTerms`, `AiSummary`, Results and Paper pages, updated tests. README, PRD, ROADMAP, `.env.example`, `requirements.txt` (fastembed replaces chromadb and sentence-transformers).
 **Open questions / next steps:** Check the AI features live with the real key on the Mac (the cloud container has no key). Next: metrics and reviews (SQLite cache, human reviews, AI review).
 

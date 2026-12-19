@@ -256,3 +256,14 @@ def test_summary_endpoint(client, monkeypatch, llm_on):
     assert client.get(f"/papers/{no_abstract['paper']['id']}/summary").status_code == 422
     # The plain paper route still works for ids that contain slashes.
     assert client.get(f"/papers/{pid}").json()["paper"]["id"] == pid
+
+
+def test_search_survives_llm_failure(client, monkeypatch, llm_on):
+    llm_on()  # every call raises LLMError, as after an API error
+    _mock_sources(monkeypatch)
+    resp = client.get("/search", params={"q": "bridge sensors"})
+    assert resp.status_code == 200
+    assert resp.json()["expansion"] is None and resp.json()["results"]
+    ids = [r["paper"]["id"] for r in resp.json()["results"][:2]]
+    failed = client.post("/answer", json={"q": "How?", "paper_ids": ids})
+    assert failed.status_code == 502 and "AI request failed" in failed.json()["detail"]
