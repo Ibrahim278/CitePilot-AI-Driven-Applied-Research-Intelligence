@@ -15,6 +15,18 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 9: Search history and deployment docs (2026-12-19)
+
+**Goal:** Ahead of schedule, so Ibrahim asked to try finishing tonight: document the live deployment in the README, update this log, and add search history so a question that already returned results can be revisited without searching again.
+**Decisions:**
+- History (PRD F24) lives in the browser's `localStorage`, not the backend. Render's disk resets on every deploy, there are no user accounts, and each visitor's searches stay private to them.
+- Each entry saves the full search response and the AI answer, so opening a past search shows it at once with no backend call. The key is the question plus its filters, so a different sort or field filter is its own entry.
+- Keep the last 25 searches. If the browser runs out of space, the oldest are dropped. Answers are removed with their search.
+- Results shows when the results were saved and a "Search again for fresh results" button. A new History page lists past searches (remove one, or clear all with an inline confirm), and the Search page shows the five most recent.
+- README now has the live URLs at the top and a Deployment section: hosts, auto-deploy on merge to `main`, settings, and free-tier behaviour (sleep, ~20 s new search, data reset on deploy).
+**Changes:** `frontend/src/api/history.ts` (+ tests), `HistoryList`, `HistoryPage`, `useSearch`/`useAnswer` read and write history, nav link, README, docs/DEPLOY.md, PRD F24.
+**Open questions / next steps:** run a 10 to 20 question evaluation (PRD section 11); next features from ROADMAP.md (term translation, insights, citation export).
+
 ## Session 8: Deployment prep (2026-12-19)
 
 **Goal:** Prepare the first deploy (Render backend, Vercel frontend), per the 10 PM checkpoint in ROADMAP.md.

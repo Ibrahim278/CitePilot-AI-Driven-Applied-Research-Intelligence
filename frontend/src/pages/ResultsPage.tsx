@@ -10,7 +10,7 @@ import { PaperCard } from '../components/PaperCard'
 import { SearchForm } from '../components/SearchForm'
 import { SlowHint } from '../components/SlowHint'
 import { SourceStatusBar } from '../components/SourceStatusBar'
-import { DISCIPLINE_LABELS, DISCIPLINES, type Discipline, type SearchResult, type SortBy } from '../types'
+import { DISCIPLINE_LABELS, DISCIPLINES, formatFetched, type Discipline, type SearchResult, type SortBy } from '../types'
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
@@ -57,7 +57,7 @@ export default function ResultsPage() {
   const [params, setParams] = useSearchParams()
   const search = useMemo(() => readParams(params), [params])
   const view = params.get('view') === 'list' ? 'list' : 'fields'
-  const { data, isPending, isError, error, isFetching } = useSearch(search)
+  const { data, isPending, isError, error, isFetching, dataUpdatedAt, refetch } = useSearch(search)
 
   const update = (changes: Record<string, string | string[] | undefined>) => {
     const next = new URLSearchParams(params)
@@ -162,7 +162,22 @@ export default function ResultsPage() {
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             {data ? (
-              <SourceStatusBar sources={data.sources} tookMs={data.took_ms} />
+              <div className="space-y-1">
+                <SourceStatusBar sources={data.sources} tookMs={data.took_ms} />
+                <p className="text-xs text-gray-500">
+                  {isFetching ? (
+                    'Searching again…'
+                  ) : (
+                    <>
+                      Saved to your <Link to="/history" className="underline">history</Link> on{' '}
+                      {formatFetched(new Date(dataUpdatedAt).toISOString())}.{' '}
+                      <button type="button" onClick={() => void refetch()} className="text-brand-700 hover:underline">
+                        Search again for fresh results
+                      </button>
+                    </>
+                  )}
+                </p>
+              </div>
             ) : (
               <span className="text-xs text-gray-500">Searching OpenAlex, Semantic Scholar, arXiv and PubMed…</span>
             )}

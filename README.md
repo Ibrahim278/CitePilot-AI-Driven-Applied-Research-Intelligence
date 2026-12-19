@@ -8,6 +8,8 @@
 
 Built for the **Pak Angels Hackathon**. See the full [Product Requirements Document](PRD.md).
 
+**Try it live:** [quillverge-ai.vercel.app](https://quillverge-ai.vercel.app) (API: [quillverge-api.onrender.com/docs](https://quillverge-api.onrender.com/docs)). The backend runs on a free server that sleeps when idle, so the first search after a quiet spell can take up to a minute. See [Deployment](#deployment).
+
 ---
 
 ## The problem
@@ -27,6 +29,7 @@ QuillVerge is an AI-powered, **multi-page research web app** that works across *
 | **Cited AI answer** | An answer at the top of Results, written only from the top 8 papers. Every claim links to a retrieved paper; citations that do not match one are removed. |
 | **Paper details** | Authors, venue, DOI / arXiv / PubMed links, abstract, an AI summary (objective, method, results, limitations), citation metrics per source with fetch time, and a citations-per-year chart. |
 | **Reviews** | Published peer reviews by others (from Crossref and Europe PMC, with links), reader reviews with 1 to 5 stars, and an AI review of strengths, weaknesses, limitations and evidence, shown apart and clearly labelled. |
+| **Search history** | Every search is saved in your browser with its results and AI answer. Reopen it from **History** or **Recent searches** and it shows instantly, without searching again; **Search again** fetches fresh results. Remove one search or clear them all. Nothing is stored on the server. |
 | **Honest by design** | No invented papers or reviews. Every metric names its source and fetch time, citation counts from different sources are never mixed, and all AI content is labelled. If Claude is unavailable, search still works. |
 
 ![Results page: papers grouped by field](docs/screenshots/results-page.png)
@@ -73,6 +76,7 @@ QuillVerge is an AI-powered, **multi-page research web app** that works across *
 | **Search** | Question box, discipline filters (Mechanical, Civil, Electrical, Health Care), example questions and recent searches. |
 | **Results** | Papers grouped by discipline, each card with a short summary, year, venue and citation count. Sort by relevance, citations or year, and filter by year range, open access or minimum citations. |
 | **Paper details** | Full AI summary, key metrics, citations-per-year chart, who cites it by discipline, human reviews and ratings alongside the AI review, term explanations, related papers and citation export. |
+| **History** | Your last 25 searches, saved in this browser with their results and AI answers. Open one to see it again instantly. |
 | **Insights** | Cross-field connections, transferable methods and unexplored research gaps for the current topic. |
 | **Analytics dashboard** | Topic-level graphs: publications over time per discipline, top-cited papers, citation growth, top authors and venues, open-access share. |
 | **Citation network** | Interactive map of papers (sized by citations, coloured by discipline) and the links between them. |
@@ -170,7 +174,7 @@ Targets are in the [PRD](PRD.md#11-evaluation-and-success-metrics).
 
 ## Getting started
 
-> Search, Results, Paper details, AI answers and summaries, and all three kinds of review work today. The remaining features are scheduled in [ROADMAP.md](ROADMAP.md).
+> Search, Results, Paper details, AI answers and summaries, all three kinds of review, and search history work today. The remaining features are scheduled in [ROADMAP.md](ROADMAP.md).
 
 ```bash
 git clone https://github.com/Ibrahim278/QuillVerge-AI-Applied-Research-Intelligence.git
@@ -218,7 +222,25 @@ The Claude key needs API credit (Plans & Billing at platform.claude.com); a Clau
 
 ## Deployment
 
-The backend deploys to Render from [`render.yaml`](render.yaml) and the frontend to Vercel. Step-by-step instructions, the environment variables and free-tier limits are in [docs/DEPLOY.md](docs/DEPLOY.md).
+QuillVerge is live:
+
+| Part | Host | URL |
+|---|---|---|
+| Frontend (React) | Vercel, free plan | https://quillverge-ai.vercel.app |
+| Backend (FastAPI) | Render, free web service | https://quillverge-api.onrender.com ([API docs](https://quillverge-api.onrender.com/docs), [health](https://quillverge-api.onrender.com/health)) |
+
+**How it deploys.** Both hosts watch `main` on GitHub. Merging a pull request redeploys both: Render rebuilds the backend from [`render.yaml`](render.yaml) (root `backend`, Python, free plan) and Vercel rebuilds the frontend from `frontend/` using [`frontend/vercel.json`](frontend/vercel.json). Nothing needs to be run by hand.
+
+**Settings.** On Render: `ANTHROPIC_API_KEY`, `CORS_ORIGINS` (the Vercel URL), and optionally `SEMANTIC_SCHOLAR_API_KEY`, `OPENALEX_EMAIL`, `NCBI_API_KEY` and `CORS_ORIGIN_REGEX` for Vercel preview builds. On Vercel: `VITE_API_URL` (the Render URL, no trailing slash).
+
+**What to expect on the free tiers**
+
+- The backend sleeps after 15 minutes without traffic. The first request after that takes up to a minute; the Results page says so if a search runs long.
+- A new search takes about 20 seconds on the free CPU (four sources, query expansion and the embedding rerank), and the AI answer about 13 seconds more. Repeating a search takes under a second.
+- Every deploy or restart wipes the server's SQLite file, so reader reviews and the server cache reset. Search history is kept in the browser, so it survives this.
+- Before a demo, open the site a few minutes early and run each demo question once to warm the caches.
+
+**Deploying your own copy.** Step-by-step instructions (Render Blueprint first, then Vercel, then connect the two with `CORS_ORIGINS`), every environment variable and the memory limits are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Project structure
 
@@ -279,6 +301,8 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [ ] Terminology translation and insight discovery
 - [x] Human and AI reviews, plus published peer reviews by others
 - [ ] Citation export (IEEE, APA, Vancouver, BibTeX)
+- [x] Search history saved in the browser
+- [x] Deployed: Vercel frontend and Render backend
 - [ ] Demo and evaluation results
 
 **Stretch goals**
