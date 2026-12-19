@@ -15,6 +15,18 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 10: Keep the Render backend awake (2026-12-19)
+
+**Goal:** Ibrahim asked to solve the Render free server going to sleep, so judges opening the site do not wait a minute for the first request.
+**Decisions:**
+- A scheduled GitHub Actions workflow pings `https://quillverge-api.onrender.com/health` every 10 minutes (15-minute sleep limit, with room for GitHub's schedule delays). It allows 90 s and 3 retries per ping in case the server was already asleep.
+- Chosen over Render's paid Starter plan ($7/month), which would also fix it: the free route costs nothing, and the repo is public so Actions minutes are free. An external uptime monitor would also work but needs another account.
+- Render gives each workspace 750 free instance hours a month; one always-on service uses about 744 in a 31-day month. A second free service in the same workspace would run the hours out.
+- Staying awake also means fewer restarts, so the server's SQLite cache (reviews, cached answers) lasts longer. Deploys still wipe it.
+- The frontend already calls `/health` on every page (the API status badge), so a visitor's first page view starts waking the server early if it ever sleeps.
+**Changes:** `.github/workflows/keep-render-awake.yml`, README, docs/DEPLOY.md.
+**Open questions / next steps:** Scheduled runs start only once the workflow is on `main`. Check the Actions tab after merge for green runs.
+
 ## Session 9: Search history and deployment docs (2026-12-19)
 
 **Goal:** Ahead of schedule, so Ibrahim asked to try finishing tonight: document the live deployment in the README, update this log, and add search history so a question that already returned results can be revisited without searching again.
