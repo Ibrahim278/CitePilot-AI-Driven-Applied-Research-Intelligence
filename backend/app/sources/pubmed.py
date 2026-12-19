@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 import httpx
 
 from app.core.config import get_settings
-from app.schemas import Author, Paper, Source
+from app.schemas import Author, Discipline, Paper, Source
 from app.sources import disciplines
 from app.sources.base import RateLimiter, SearchHit, SourceError, clean_text, normalize_doi, paper_id
 
@@ -75,8 +75,9 @@ def parse_articles(xml_text: str) -> list[SearchHit]:
                     url=f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
                     doi=doi,
                     pubmed_id=pmid,
-                    # Everything in PubMed is biomedical or health literature.
-                    disciplines=disciplines.tag(title, abstract, ["medicine"]),
+                    # PubMed also indexes engineering journals (e.g. Sensors), so use
+                    # the text rules and fall back to Health Care only if nothing matches.
+                    disciplines=disciplines.tag(title, abstract, default=Discipline.HEALTH_CARE),
                     sources=[Source.PUBMED],
                 )
             )

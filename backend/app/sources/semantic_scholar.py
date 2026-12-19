@@ -1,5 +1,6 @@
 """Semantic Scholar Graph API connector (https://api.semanticscholar.org/api-docs/graph)."""
 
+import asyncio
 from datetime import datetime, timezone
 from typing import Any
 
@@ -21,6 +22,9 @@ FIELDS = ",".join(
 
 # Keyless access is about 1 request per second, shared by everyone.
 _limiter = RateLimiter(1.1)
+# The shared keyless pool often answers 429; back off and retry a couple of times.
+RETRIES = 2
+RETRY_DELAY = 1.5
 
 
 def _field_labels(item: dict[str, Any]) -> list[str]:
@@ -72,10 +76,15 @@ class SemanticScholarConnector:
         if key:
             headers["x-api-key"] = key
         params: dict[str, str | int] = {"query": query, "limit": min(limit, 100), "fields": FIELDS}
-        await _limiter.wait()
         try:
-            resp = await client.get(f"{BASE_URL}/paper/search", params=params, headers=headers)
-            if resp.status_code == 429:
+            for attempt in range(RETRIES + 1):
+                await _limiter.wait()
+                resp = await client.get(f"{BASE_URL}/paper/search", params=params, headers=headers)
+                if resp.status_code != 429:
+                    break
+                if attempt < RETRIES:
+                    await asyncio.sleep(RETRY_DELAY * (attempt + 1))
+            else:
                 raise SourceError("Semantic Scholar: rate limited (HTTP 429)")
             resp.raise_for_status()
             data = resp.json()

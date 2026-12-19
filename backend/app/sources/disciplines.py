@@ -51,7 +51,7 @@ KEYWORDS: dict[Discipline, tuple[str, ...]] = {
         "embedded", "microcontroller", "transistor", "photovoltaic", "smart grid",
     ),
     Discipline.HEALTH_CARE: (
-        "patient", "clinical", "medical", "health", "hospital", "disease", "fracture",
+        "patient", "clinical", "medical", "healthcare", "health care", "public health", "hospital", "disease", "fracture",
         "bone", "surgery", "surgical", "therapy", "rehabilitation", "amputee", "diagnos",
         "nursing", "physiolog", "biomedical", "implant", "orthop",
     ),
@@ -79,8 +79,14 @@ def from_text(title: str, abstract: str | None, min_hits: int = 2) -> set[Discip
     return found
 
 
-def tag(title: str, abstract: str | None, field_labels: list[str] | None = None) -> list[Discipline]:
+def tag(
+    title: str,
+    abstract: str | None,
+    field_labels: list[str] | None = None,
+    default: Discipline = Discipline.OTHER,
+) -> list[Discipline]:
+    """Disciplines for a paper. `default` is used when nothing matches."""
     found = from_fields(field_labels or []) | from_text(title, abstract)
     if not found:
-        return [Discipline.OTHER]
+        return [default]
     return [d for d in ORDER if d in found]

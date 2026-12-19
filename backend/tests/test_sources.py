@@ -40,6 +40,7 @@ def handler(request: httpx.Request) -> httpx.Response:
 def _fast(monkeypatch):
     for module in (arxiv, pubmed, semantic_scholar):
         monkeypatch.setattr(module._limiter, "interval", 0)
+    monkeypatch.setattr(semantic_scholar, "RETRY_DELAY", 0)
     aggregate.clear_cache()
     yield
     aggregate.clear_cache()
@@ -106,7 +107,37 @@ async def test_arxiv(mock_client):
 
 
 async def test_arxiv_query_uses_and():
-    assert arxiv._query("bridge sensors!") == "all:bridge AND all:sensors"
+    assert arxiv._query("the bridge sensors!") == "all:bridge AND all:sensors"
+    assert arxiv._query("bridge sensors", "OR") == "all:bridge OR all:sensors"
+
+
+async def test_arxiv_falls_back_to_or():
+    queries = []
+
+    def h(request):
+        q = request.url.params["search_query"]
+        queries.append(q)
+        if " AND " in q:
+            return httpx.Response(200, text='<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+        return httpx.Response(200, text=fixture("arxiv_feed.xml"))
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(h))
+    hits = await ArxivConnector().search(client, "bone fracture sensors", 10)
+    assert len(hits) == 2 and len(queries) == 2 and " OR " in queries[1]
+
+
+async def test_semantic_scholar_retries_after_429():
+    calls = {"n": 0}
+
+    def h(request):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(429)
+        return httpx.Response(200, text=fixture("semantic_scholar_search.json"))
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(h))
+    hits = await SemanticScholarConnector().search(client, "bridge", 10)
+    assert len(hits) == 2 and calls["n"] == 2
 
 
 async def test_pubmed_keeps_relevance_order(mock_client):
@@ -225,3 +256,8 @@ def test_discipline_tagging():
     assert tag("Seismic retrofit of reinforced concrete bridges", None) == [Discipline.CIVIL]
     assert Discipline.HEALTH_CARE in tag("Bone fracture", "patients with bone fracture")
     assert tag("A note on category theory", None) == [Discipline.OTHER]
+    # "Structural health monitoring" is civil, not health care.
+    assert Discipline.HEALTH_CARE not in tag(
+        "Challenges in bridge health monitoring", "Structural health monitoring of bridges."
+    )
+    assert tag("Something unrelated", None, default=Discipline.HEALTH_CARE) == [Discipline.HEALTH_CARE]

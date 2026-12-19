@@ -24,7 +24,8 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 - Disciplines come from source field labels (OpenAlex topics, Semantic Scholar fields, arXiv `eess`, PubMed = health) plus keyword rules. Papers with no match are tagged Other.
 - Responses are cached in memory for an hour. A failing source is reported in `sources` and does not fail the search. The SQLite cache comes with the metrics block.
 **Changes:** `backend/app/sources/` (`base`, `openalex`, `semantic_scholar`, `arxiv`, `pubmed`, `disciplines`, `aggregate`), `schemas/search.py`, `api/search.py`, 16 new tests with recorded fixtures, `frontend/src/types/search.ts`, README.
-**Open questions / next steps:** The cloud dev container cannot reach the four APIs yet, so the connectors are tested only against fixtures; run one live search on the Mac. Next: core pages (Search, Results, Paper details).
+- Live check on the three demo questions: OpenAlex, arXiv and PubMed answer and merge well. Keyless Semantic Scholar answered HTTP 429 every time, even after two retries, so a Semantic Scholar API key is needed for the demo. PubMed papers are no longer tagged Health Care automatically (PubMed also indexes engineering journals such as Sensors), and "structural health monitoring" no longer counts as health. arXiv falls back from all words to any word when the strict query finds nothing.
+**Open questions / next steps:** Get a Semantic Scholar API key (`SEMANTIC_SCHOLAR_API_KEY`). Next: core pages (Search, Results, Paper details).
 
 ## Session 3: FastAPI and React scaffold (2026-12-19)
 

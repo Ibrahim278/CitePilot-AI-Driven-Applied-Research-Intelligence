@@ -20,9 +20,12 @@ def arxiv_id_from_url(url: str) -> str:
     return _VERSION.sub("", url.rstrip("/").split("/abs/", 1)[-1])
 
 
-def _query(text: str) -> str:
-    words = re.findall(r"[\w-]+", text)
-    return " AND ".join(f"all:{w}" for w in words) if words else "all:*"
+STOPWORDS = {"a", "an", "and", "the", "of", "for", "in", "on", "to", "with", "by", "how", "what", "can", "is", "are"}
+
+
+def _query(text: str, joiner: str = "AND") -> str:
+    words = [w for w in re.findall(r"[\w-]+", text) if w.lower() not in STOPWORDS]
+    return f" {joiner} ".join(f"all:{w}" for w in words) if words else "all:*"
 
 
 def parse_feed(xml_text: str) -> list[SearchHit]:
@@ -74,8 +77,15 @@ class ArxivConnector:
     source = Source.ARXIV
 
     async def search(self, client: httpx.AsyncClient, query: str, limit: int) -> list[SearchHit]:
+        hits = await self._fetch(client, _query(query, "AND"), limit)
+        if not hits and len(query.split()) > 1:
+            # Requiring every word can find nothing; fall back to any word.
+            hits = await self._fetch(client, _query(query, "OR"), limit)
+        return hits
+
+    async def _fetch(self, client: httpx.AsyncClient, search_query: str, limit: int) -> list[SearchHit]:
         params: dict[str, str | int] = {
-            "search_query": _query(query),
+            "search_query": search_query,
             "start": 0,
             "max_results": min(limit, 100),
             "sortBy": "relevance",
