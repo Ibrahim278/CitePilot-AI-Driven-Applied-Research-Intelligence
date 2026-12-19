@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ReviewIn } from '../types'
+import type { Discipline, ReviewIn } from '../types'
 import {
   ApiError,
   getAiReview,
@@ -8,6 +8,7 @@ import {
   getPublicReviews,
   getReviews,
   getSummary,
+  getTerms,
   postAnswer,
   postInsights,
   postReview,
@@ -126,5 +127,16 @@ export function usePublicReviews(id: string) {
     enabled: id.length > 0,
     staleTime: Infinity,
     retry: false,
+  })
+}
+
+/** A paper's terms explained for another field (F7). Runs only when asked. */
+export function useTerms(id: string, to: Discipline, term: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['terms', id, to, term],
+    queryFn: () => getTerms(id, to, term || undefined),
+    enabled: enabled && id.length > 0,
+    staleTime: Infinity,
+    retry: retryUnlessClientError,
   })
 }

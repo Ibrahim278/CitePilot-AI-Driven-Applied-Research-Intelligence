@@ -144,7 +144,7 @@ Citation metrics already come back with every paper from `/search` and `/papers/
 | `POST /papers/{id}/reviews` | **Built.** Add a 1 to 5 star rating, text and an optional name. Only papers a source can return can be reviewed. |
 | `GET /papers/{id}/public-reviews` | **Built.** Reviews by others that are already published, with links: journal peer reviews, decision letters and author responses registered in Crossref, and preprint evaluations found through Europe PMC (Sciety). Most papers have none. |
 | `GET /papers/{id}/ai-review` | **Built.** AI review from the abstract: strengths, weaknesses, limitations and an evidence rating (strong, moderate, weak, unclear). Labelled AI-generated and never mixed with human reviews. |
-| `POST /translate-term` | *Planned.* Explain a term from one field in the language of another |
+| `GET /papers/{id}/terms` | **Built.** Explain the paper's key terms (or one `term`) for a reader from another field (`to`). Terms must appear in the paper. Labelled AI-generated. |
 | `POST /insights` | **Built.** Cross-field connections, transferable methods and research gaps from the papers whose ids you pass (2 to 12). Every item cites at least one of them; items that cite nothing are dropped. Labelled AI-generated. |
 | `POST /analytics` | *Not needed.* The Analytics page works out its statistics in the browser from the search results. |
 | `POST /network` | *Planned.* Nodes and links for the citation network map |
@@ -299,7 +299,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 - [x] Multi-page React app: Search, Results and Paper details pages
 - [x] Citation metrics and citations-per-year charts
 - [x] Insight discovery (Insights page)
-- [ ] Terminology translation
+- [x] Terminology translation
 - [x] Human and AI reviews, plus published peer reviews by others
 - [x] Citation export (APA, IEEE, Vancouver, BibTeX)
 - [x] Search history saved in the browser

@@ -60,3 +60,18 @@ export interface Insights extends AIContent {
   gaps: InsightItem[]
   citations: Citation[]
 }
+
+export interface TermExplanation {
+  term: string
+  meaning: string
+  equivalents: string[]
+  analogy: string
+}
+
+/** A paper's terms explained in another field's words (F7). */
+export interface TermTranslation extends AIContent {
+  paper_id: string
+  to_field: Exclude<Discipline, 'other'>
+  terms: TermExplanation[]
+  based_on: string
+}
