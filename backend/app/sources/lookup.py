@@ -61,16 +61,12 @@ async def get_paper(paper_id: str, client: httpx.AsyncClient | None = None) -> S
     finally:
         if own_client:
             await client.aclose()
-    per_source = {
-        source: [hit]
-        for source, hit in zip(calls, outcomes)
-        if isinstance(hit, SearchHit)
-    }
-    if not per_source:
+    found = [[hit] for hit in outcomes if isinstance(hit, SearchHit)]
+    if not found:
         errors = [o for o in outcomes if isinstance(o, Exception)]
         if errors:
             raise errors[0]
         return None
-    merged = merge_hits("", per_source)[0]
+    merged = merge_hits("", found)[0]
     remember([merged])
     return merged

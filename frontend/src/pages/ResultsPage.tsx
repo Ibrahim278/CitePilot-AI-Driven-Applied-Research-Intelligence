@@ -2,8 +2,10 @@ import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSearch } from '../api/hooks'
 import type { SearchParams } from '../api/client'
+import { AiAnswerPanel } from '../components/AiAnswerPanel'
 import { DisciplineBadge } from '../components/DisciplineBadge'
 import { DisciplinePicker } from '../components/DisciplinePicker'
+import { ExpansionTerms } from '../components/ExpansionTerms'
 import { PaperCard } from '../components/PaperCard'
 import { SearchForm } from '../components/SearchForm'
 import { SourceStatusBar } from '../components/SourceStatusBar'
@@ -36,6 +38,16 @@ function groupByField(results: SearchResult[]): [Discipline, SearchResult[]][] {
   return order
     .map((d): [Discipline, SearchResult[]] => [d, results.filter((r) => r.paper.disciplines.includes(d))])
     .filter(([, rs]) => rs.length > 0)
+}
+
+/** Papers the AI answer reads: the top results by relevance that have an abstract. */
+const ANSWER_PAPERS = 8
+function topIds(results: SearchResult[]): string[] {
+  return [...results]
+    .sort((a, b) => b.score - a.score) // same papers whatever the chosen sort
+    .filter((r) => r.paper.abstract)
+    .slice(0, ANSWER_PAPERS)
+    .map((r) => r.paper.id)
 }
 
 export default function ResultsPage() {
@@ -182,7 +194,14 @@ export default function ResultsPage() {
           )}
 
           {data && data.results.length > 0 && (
-            <div className={`mt-4 ${isFetching ? 'opacity-60' : ''}`}>
+            <div className="mt-4 space-y-3">
+              <AiAnswerPanel question={search.q} paperIds={topIds(data.results)} />
+              {data.expansion && <ExpansionTerms expansion={data.expansion} />}
+            </div>
+          )}
+
+          {data && data.results.length > 0 && (
+            <div className={`mt-6 ${isFetching ? 'opacity-60' : ''}`}>
               <p className="mb-3 text-sm text-gray-600">
                 {data.total} papers
                 {DISCIPLINES.filter((d) => counts[d]).length > 0 && ' across '}

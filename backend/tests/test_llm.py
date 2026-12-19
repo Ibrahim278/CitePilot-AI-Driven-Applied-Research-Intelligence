@@ -80,3 +80,24 @@ async def test_request_shape_through_real_sdk():
     assert seen["body"]["output_config"] == {"effort": "medium"}
     assert seen["body"]["fallbacks"] == "default"
     assert seen["beta"] == "server-side-fallback-2026-07-01"
+
+
+async def test_api_errors_become_llm_errors():
+    import anthropic
+    import httpx2
+
+    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+    response = httpx2.Response(
+        400,
+        request=request,
+        json={"error": {"type": "invalid_request_error", "message": "Your credit balance is too low"}},
+    )
+    error = anthropic.BadRequestError("bad", response=response, body=response.json())
+    client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(create=AsyncMock(side_effect=error))))
+    llm = AnthropicLLM(Settings(anthropic_api_key="k"), client=client)
+    with pytest.raises(LLMError, match="400: Your credit balance is too low"):
+        await llm.complete("hi")
+
+    client.beta.messages.create = AsyncMock(side_effect=anthropic.APIConnectionError(request=request))
+    with pytest.raises(LLMError, match="Connection error"):
+        await llm.complete("hi")

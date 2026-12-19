@@ -19,7 +19,7 @@ Times below are Toronto time (where Ibrahim works), with PKT alongside. Mileston
 | Decision | Choice | Why |
 |---|---|---|
 | LLM provider | **Decided: Claude.** Claude Opus 5.5 (`claude-opus-5-5`) through the official `anthropic` Python SDK, called only from `backend/app/llm/`. Key in `ANTHROPIC_API_KEY`. | Ibrahim chose Claude (19 Dec). Opus 5.5 is the current default model ($4 in / $20 out per million tokens). Anthropic has no embeddings API, so embeddings stay local (next row). |
-| Embeddings | **Decided:** `sentence-transformers` `all-MiniLM-L6-v2`, run locally | No API key, small download, good enough for abstracts. |
+| Embeddings | **Decided:** `all-MiniLM-L6-v2`, run locally. Runs through `fastembed` (ONNX) instead of `sentence-transformers` since 19 Dec: same model, about 200 MB installed instead of several GB with torch, so it fits Render's free tier. | No API key, small download, good enough for abstracts. |
 | Demo questions | **Decided:** Pick 3 from the PRD user stories (bone-fracture sensors, bridge degradation, prosthetic grip) | They each span two or three disciplines. |
 | Hosting | **Decided:** Frontend on Vercel, backend on Render | Free tiers, deploy from GitHub. |
 | Semantic Scholar key | Request one now; work without it until it arrives | The keyless rate limit is low and shared. |

@@ -15,6 +15,20 @@ A running record of the work sessions on QuillVerge AI: what was decided, what c
 
 ---
 
+## Session 5: LLM and semantic layer (2026-12-19)
+
+**Goal:** Saturday's third block from ROADMAP.md (M2, M3, F3, F5, F6): query expansion, semantic rerank, per-paper AI summaries and a cited answer on Results.
+**Decisions:**
+- **Embeddings run through fastembed (ONNX), not sentence-transformers.** Same `all-MiniLM-L6-v2` model, but about 200 MB installed instead of several GB with torch, so it fits Render's free tier. Vectors stay in memory instead of ChromaDB (ROADMAP cut list, item 5), because each search reranks under 100 papers. Rerank score = 0.7 x normalised cosine similarity + 0.3 x normalised source-rank fusion. On "bridge degradation" it moved bridge papers above image-restoration and protein papers.
+- **Query expansion:** Claude (`effort: low`) returns up to 4 terms per field and 2 or 3 extra queries. The extra queries run on OpenAlex only (no tight rate limit) and join the rank fusion. The terms are shown on Results under an AI-generated label. With no key, search works as before.
+- **Summaries** (`GET /papers/{id}/summary`, `effort: low`) are written from the abstract only and refused when there is no abstract.
+- **Cited answer** (`POST /answer` with the question and paper ids, `effort: medium`): the frontend sends the top 8 papers by relevance that have abstracts. The backend numbers them, removes any [n] that is not one of them, and rejects an answer that cites none. Each [n] in the UI links to that paper.
+- All AI content carries `ai_generated`, the model and the time, and the UI shows an "AI-generated" label. Everything is cached in memory for now.
+- Plain `pytest` now works (`pythonpath = .` in `pytest.ini`); it failed on Ibrahim's Mac.
+- A live test on the Mac found that any Anthropic API error (there: "credit balance is too low") crashed `/search` with a 500. The LLM wrapper now turns every `anthropic.APIError` into `LLMError`, so search carries on without expansion and the AI panels show the reason.
+**Changes:** `backend/app/retrieval/` (`embeddings`, `rerank`), `backend/app/agent/` (`expand`, `summarize`, `answer`, `json_reply`), `llm/prompts.py`, `schemas/ai.py`, `api/answer.py`, summary route, 17 new tests with a fake LLM and embedder. Frontend: `AiLabel`, `AiAnswerPanel`, `ExpansionTerms`, `AiSummary`, Results and Paper pages, updated tests. README, PRD, ROADMAP, `.env.example`, `requirements.txt` (fastembed replaces chromadb and sentence-transformers).
+**Open questions / next steps:** Check the AI features live with the real key on the Mac (the cloud container has no key). Next: metrics and reviews (SQLite cache, human reviews, AI review).
+
 ## Session 4: Saturday build, connectors and core pages (2026-12-19)
 
 **Goal:** Saturday's first two blocks from ROADMAP.md: source connectors with `GET /search` (M1, F1, F2, F4), then the Search, Results and Paper details pages (M4, F11, F12).

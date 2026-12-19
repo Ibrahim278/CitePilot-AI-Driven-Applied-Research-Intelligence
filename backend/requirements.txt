@@ -7,5 +7,6 @@ pydantic-settings==2.16.4
 httpx==0.29.0
 anthropic==2.23.0
 sqlalchemy
-chromadb
-sentence-transformers
+# Local embeddings: all-MiniLM-L6-v2 through ONNX (about 200 MB installed,
+# against several GB for sentence-transformers with torch; fits Render's free tier).
+fastembed==0.10.0

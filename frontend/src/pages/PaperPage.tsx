@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { usePaper } from '../api/hooks'
 import { CitationsByYearChart } from '../charts/CitationsByYearChart'
+import { AiSummary } from '../components/AiSummary'
 import { DisciplineBadge } from '../components/DisciplineBadge'
 import { formatFetched, primaryMetrics, SOURCE_LABELS, type Paper, type PaperMetrics } from '../types'
 
@@ -108,6 +109,10 @@ export default function PaperPage() {
             Publisher page
           </a>
         )}
+      </div>
+
+      <div className="mt-8">
+        <AiSummary paperId={paper.id} hasAbstract={(paper.abstract?.length ?? 0) >= 100} />
       </div>
 
       <section className="mt-8">

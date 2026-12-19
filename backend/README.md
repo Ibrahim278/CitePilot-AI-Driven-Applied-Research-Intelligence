@@ -18,7 +18,7 @@ Settings come from the `.env` file at the repo root (`app/core/config.py`). `GET
 | `app/agent/` | Query planner and ReAct-style reasoning loop |
 | `app/llm/` | Thin, swappable LLM provider wrapper and prompts |
 | `app/sources/` | One connector per data source, all returning the common `Paper` schema |
-| `app/retrieval/` | Embeddings and the ChromaDB vector store |
+| `app/retrieval/` | Local embeddings and semantic rerank |
 | `app/metrics/` | Citation metrics: merge, normalise and cache |
 | `app/reviews/` | Human reviews (users and peer reviews) and AI reviews |
 | `app/insights/` | Cross-field insights and term translation |

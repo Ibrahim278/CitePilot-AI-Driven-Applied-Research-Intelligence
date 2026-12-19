@@ -1,6 +1,6 @@
 // Typed client for the FastAPI backend. The frontend talks only to this API.
 
-import type { Discipline, SearchResponse, SearchResult, SortBy } from '../types'
+import type { Answer, Discipline, PaperSummary, SearchResponse, SearchResult, SortBy } from '../types'
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
@@ -13,10 +13,32 @@ export class ApiError extends Error {
   }
 }
 
+async function errorMessage(res: Response, fallback: string): Promise<string> {
+  try {
+    const body = (await res.json()) as { detail?: unknown }
+    if (typeof body.detail === 'string') return body.detail
+  } catch {
+    // not JSON
+  }
+  return fallback
+}
+
 export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, init)
   if (!res.ok) {
-    throw new ApiError(res.status, `GET ${path} failed with ${res.status}`)
+    throw new ApiError(res.status, await errorMessage(res, `GET ${path} failed with ${res.status}`))
+  }
+  return (await res.json()) as T
+}
+
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) {
+    throw new ApiError(res.status, await errorMessage(res, `POST ${path} failed with ${res.status}`))
   }
   return (await res.json()) as T
 }
@@ -64,3 +86,9 @@ export const paperPath = (id: string): string =>
 
 export const getPaper = (id: string): Promise<SearchResult> =>
   apiGet<SearchResult>(`/papers/${paperPath(id)}`)
+
+export const getSummary = (id: string): Promise<PaperSummary> =>
+  apiGet<PaperSummary>(`/papers/${paperPath(id)}/summary`)
+
+export const postAnswer = (q: string, paperIds: string[]): Promise<Answer> =>
+  apiPost<Answer>('/answer', { q, paper_ids: paperIds })
