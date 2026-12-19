@@ -3,6 +3,7 @@ import { usePaper } from '../api/hooks'
 import { CitationsByYearChart } from '../charts/CitationsByYearChart'
 import { AiSummary } from '../components/AiSummary'
 import { DisciplineBadge } from '../components/DisciplineBadge'
+import { ReviewsSection } from '../components/ReviewsSection'
 import { formatFetched, primaryMetrics, SOURCE_LABELS, type Paper, type PaperMetrics } from '../types'
 
 function identifierLinks(paper: Paper): { label: string; href: string }[] {
@@ -146,6 +147,11 @@ export default function PaperPage() {
           <CitationsByYearChart data={yearly.citations_by_year} />
         </section>
       )}
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-lg font-semibold text-gray-900">Reviews</h2>
+        <ReviewsSection paperId={paper.id} hasAbstract={(paper.abstract?.length ?? 0) >= 100} />
+      </section>
 
       <p className="mt-10 text-xs text-gray-400">
         Found in {paper.sources.map((s) => SOURCE_LABELS[s]).join(', ')}. QuillVerge id: {paper.id}

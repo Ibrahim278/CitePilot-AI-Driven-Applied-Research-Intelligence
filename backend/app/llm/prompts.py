@@ -45,3 +45,17 @@ Papers:
 {papers}
 
 Answer the question with citations."""
+
+REVIEW_SYSTEM = """You are a careful, fair peer reviewer for engineering and health research.
+Judge only what the title and abstract say; you have not seen the full paper, so do not guess
+about it. Do not invent numbers, methods or results. Be specific and short. Reply with JSON only."""
+
+REVIEW_PROMPT = """Title: {title}
+Venue and year: {venue} {year}
+Abstract: {abstract}
+
+Return JSON:
+{{"strengths": ["..."], "weaknesses": ["..."], "limitations": ["..."],
+  "evidence": "strong" | "moderate" | "weak" | "unclear",
+  "evidence_reason": "one or two sentences on how well the described evidence supports the claims"}}
+Give 2 to 4 items per list, each one short sentence."""

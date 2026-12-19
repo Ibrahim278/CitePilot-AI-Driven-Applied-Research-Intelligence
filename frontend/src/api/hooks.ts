@@ -1,5 +1,17 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ApiError, getHealth, getPaper, getSummary, postAnswer, searchPapers, type SearchParams } from './client'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { ReviewIn } from '../types'
+import {
+  ApiError,
+  getAiReview,
+  getHealth,
+  getPaper,
+  getReviews,
+  getSummary,
+  postAnswer,
+  postReview,
+  searchPapers,
+  type SearchParams,
+} from './client'
 
 export function useHealth() {
   return useQuery({ queryKey: ['health'], queryFn: getHealth, retry: false })
@@ -43,6 +55,28 @@ export function useAnswer(q: string, paperIds: string[]) {
     queryKey: ['answer', q, paperIds],
     queryFn: () => postAnswer(q, paperIds),
     enabled: q.length >= 2 && paperIds.length > 0,
+    staleTime: Infinity,
+    retry: retryUnlessClientError,
+  })
+}
+
+export function useReviews(id: string) {
+  return useQuery({ queryKey: ['reviews', id], queryFn: () => getReviews(id), enabled: id.length > 0 })
+}
+
+export function useAddReview(id: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (review: ReviewIn) => postReview(id, review),
+    onSuccess: (summary) => client.setQueryData(['reviews', id], summary),
+  })
+}
+
+export function useAiReview(id: string, enabled = true) {
+  return useQuery({
+    queryKey: ['ai-review', id],
+    queryFn: () => getAiReview(id),
+    enabled: enabled && id.length > 0,
     staleTime: Infinity,
     retry: retryUnlessClientError,
   })

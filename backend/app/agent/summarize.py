@@ -4,11 +4,12 @@ from datetime import datetime, timezone
 
 from app.agent.json_reply import parse_json_object
 from app.core.config import get_settings
+from app.db.store import ModelCache
 from app.llm import LLMError, get_llm, prompts
 from app.schemas import Paper, PaperSummary
 
 FIELDS = ("objective", "method", "results", "limitations")
-_cache: dict[str, PaperSummary] = {}
+_cache: ModelCache[PaperSummary] = ModelCache("summary", PaperSummary)
 
 
 class NoAbstractError(ValueError):
@@ -16,8 +17,8 @@ class NoAbstractError(ValueError):
 
 
 async def summarize(paper: Paper) -> PaperSummary:
-    if paper.id in _cache:
-        return _cache[paper.id]
+    if cached := _cache.get(paper.id):
+        return cached
     if not paper.abstract or len(paper.abstract) < 100:
         raise NoAbstractError("This paper has no abstract to summarise.")
     reply = await get_llm().complete(
@@ -40,9 +41,9 @@ async def summarize(paper: Paper) -> PaperSummary:
         generated_at=datetime.now(timezone.utc),
         **{f: data[f].strip() for f in FIELDS},
     )
-    _cache[paper.id] = summary
+    _cache.set(paper.id, summary)
     return summary
 
 
 def clear_cache() -> None:
-    _cache.clear()
+    _cache.clear_memory()

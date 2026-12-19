@@ -7,10 +7,15 @@ from app.schemas.paper import (
     Source,
     YearCount,
 )
-from app.schemas.ai import Answer, AnswerRequest, Citation, PaperSummary
+from app.schemas.ai import AIReview, Answer, AnswerRequest, Citation, PaperSummary
+from app.schemas.reviews import Review, ReviewIn, ReviewSummary
 from app.schemas.search import QueryExpansion, SearchResponse, SearchResult, SourceStatus
 
 __all__ = [
+    "AIReview",
+    "Review",
+    "ReviewIn",
+    "ReviewSummary",
     "Answer",
     "AnswerRequest",
     "Citation",

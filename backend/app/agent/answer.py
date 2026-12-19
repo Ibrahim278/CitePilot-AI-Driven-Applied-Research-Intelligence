@@ -9,11 +9,12 @@ import re
 from datetime import datetime, timezone
 
 from app.core.config import get_settings
+from app.db.store import ModelCache
 from app.llm import LLMError, get_llm, prompts
 from app.schemas import Answer, Citation, Paper
 
 _MARKER = re.compile(r"\[(\d+(?:\s*[,;–-]\s*\d+)*)\]")
-_cache: dict[tuple[str, tuple[str, ...]], Answer] = {}
+_cache: ModelCache[Answer] = ModelCache("answer", Answer)
 
 
 def format_papers(papers: list[Paper]) -> str:
@@ -55,9 +56,9 @@ def clean_citations(text: str, count: int) -> tuple[str, list[int]]:
 
 
 async def answer(question: str, papers: list[Paper]) -> Answer:
-    key = (" ".join(question.lower().split()), tuple(p.id for p in papers))
-    if key in _cache:
-        return _cache[key]
+    key = " ".join(question.lower().split()) + "|" + "|".join(p.id for p in papers)
+    if cached := _cache.get(key):
+        return cached
     reply = await get_llm().complete(
         prompts.ANSWER_PROMPT.format(question=question, papers=format_papers(papers)),
         system=prompts.ANSWER_SYSTEM,
@@ -76,9 +77,9 @@ async def answer(question: str, papers: list[Paper]) -> Answer:
         model=get_settings().llm_model,
         generated_at=datetime.now(timezone.utc),
     )
-    _cache[key] = result
+    _cache.set(key, result)
     return result
 
 
 def clear_cache() -> None:
-    _cache.clear()
+    _cache.clear_memory()
