@@ -2,7 +2,7 @@
 
 React + Vite multi-page app, written in TypeScript. It calls the FastAPI backend over HTTP/JSON and never talks to data sources or the LLM directly.
 
-Built with Vite, React 19, TypeScript (strict), Tailwind CSS v4, React Router, TanStack Query and Recharts.
+Needs Node.js 24 (or 22.22+); see `.nvmrc`. Built with Vite, React 19, TypeScript (strict), Tailwind CSS v4, React Router, TanStack Query and Recharts.
 
 ```bash
 npm install

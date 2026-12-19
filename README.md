@@ -150,7 +150,7 @@ git clone https://github.com/Ibrahim278/QuillVerge-AI-Applied-Research-Intellige
 cd QuillVerge-AI-Applied-Research-Intelligence
 ```
 
-Prerequisites: Python 3.10+ and Node.js 20+.
+Prerequisites: Python 3.10+ and Node.js 24 (22.22+ also works; the frontend tests need it, though the app itself runs on Node 20.19+).
 
 **Backend** (terminal 1, API docs at http://localhost:8000/docs):
 
