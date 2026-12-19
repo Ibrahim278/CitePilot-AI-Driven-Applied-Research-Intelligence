@@ -10,6 +10,7 @@ import { PaperCard } from '../components/PaperCard'
 import { SearchForm } from '../components/SearchForm'
 import { SlowHint } from '../components/SlowHint'
 import { SourceStatusBar } from '../components/SourceStatusBar'
+import { TimeSavedBadge } from '../components/TimeSavedBadge'
 import { DISCIPLINE_LABELS, DISCIPLINES, formatFetched, type Discipline, type SearchResult } from '../types'
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
@@ -142,6 +143,7 @@ export default function ResultsPage() {
             {data ? (
               <div className="space-y-1">
                 <SourceStatusBar sources={data.sources} tookMs={data.took_ms} />
+                <TimeSavedBadge response={data} />
                 <p className="text-xs text-gray-500">
                   {isFetching ? (
                     'Searching again…'

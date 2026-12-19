@@ -552,3 +552,11 @@ test('assistant chats about a search with history and citations', async () => {
   expect(body.messages.map((m: { role: string }) => m.role)).toEqual(['user', 'assistant', 'user'])
   expect(body.paper_ids).toEqual([bridge.paper.id, fracture.paper.id])
 })
+
+test('results show a rough time-saved estimate with its assumptions', async () => {
+  saveSearch({ q: 'bridge sensors', limit: 60 }, response)
+  renderAt('/results?q=bridge%20sensors')
+  // 2 queries × 1 database × 3 min + 1 record × 35 s
+  expect(await screen.findByText('7 min')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Howard et al. 2020/ })).toHaveAttribute('href', 'https://doi.org/10.1016/j.envint.2020.105623')
+})

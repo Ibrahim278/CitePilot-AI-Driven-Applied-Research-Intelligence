@@ -28,6 +28,7 @@ const METRICS = [
   ['Open access', 'Whether a free, legal copy exists, from OpenAlex. Shown as unknown when no source reports it.'],
   ['Fields', "Mechanical, Civil, Electrical or Health Care, from OpenAlex's field tags plus keyword rules on the title and abstract. A paper can have more than one."],
   ['Ratings', 'The average of 1 to 5 star ratings left by QuillVerge users. Human reviews are kept apart from AI reviews.'],
+  ['Time saved', 'A rough estimate under each search: queries × databases × 3 minutes (our assumption) for searching, plus 35 seconds per title and abstract for screening (mean measured by Howard et al. 2020). It leaves out reading full papers.'],
   ['Analytics', 'Worked out in your browser from one search\'s results (up to 60 papers), so they describe those results, not the whole field.'],
 ] as const
 

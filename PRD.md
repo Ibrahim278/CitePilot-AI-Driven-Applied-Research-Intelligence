@@ -118,7 +118,7 @@ Research, however, is split up by discipline. Each field has its own journals, d
 |---|---|---|---|
 | F23 | **Library and collections** | Save papers into named collections with personal notes; export a collection's citations. Built: kept in the browser. | Should |
 | F24 | **Session history** | Keep the user's recent queries and results. Built: the last 25 searches, with results and AI answers, are saved in the browser and reopen without searching again. | Could |
-| F25 | **Research time saved estimate** | Show a rough estimate of manual search time saved per query (used in evaluation). | Could |
+| F25 | **Research time saved estimate** | Show a rough estimate of manual search time saved per query (used in evaluation). Built: on Results, with its assumptions and source shown. | Could |
 
 ## 7. Non-functional requirements
 
