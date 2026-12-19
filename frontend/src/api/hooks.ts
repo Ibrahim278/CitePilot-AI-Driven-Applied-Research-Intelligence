@@ -13,17 +13,31 @@ import {
   searchPapers,
   type SearchParams,
 } from './client'
+import { getAnswer, getEntry, saveAnswer, saveSearch } from './history'
 
 export function useHealth() {
   return useQuery({ queryKey: ['health'], queryFn: getHealth, retry: false })
 }
 
+/**
+ * Search results. A search already in the history opens from the saved copy without
+ * calling the backend; `refetch()` runs it again and saves the new results.
+ */
 export function useSearch(params: SearchParams) {
   return useQuery({
     queryKey: ['search', params],
-    queryFn: () => searchPapers(params),
+    queryFn: async () => {
+      const response = await searchPapers(params)
+      saveSearch(params, response)
+      return response
+    },
     enabled: params.q.trim().length >= 2,
-    staleTime: 10 * 60 * 1000,
+    initialData: () => getEntry(params)?.response,
+    initialDataUpdatedAt: () => {
+      const saved = getEntry(params)
+      return saved ? Date.parse(saved.savedAt) : undefined
+    },
+    staleTime: Infinity,
     placeholderData: keepPreviousData,
   })
 }
@@ -54,8 +68,13 @@ export function useSummary(id: string, enabled = true) {
 export function useAnswer(q: string, paperIds: string[]) {
   return useQuery({
     queryKey: ['answer', q, paperIds],
-    queryFn: () => postAnswer(q, paperIds),
+    queryFn: async () => {
+      const answer = await postAnswer(q, paperIds)
+      saveAnswer(q, paperIds, answer)
+      return answer
+    },
     enabled: q.length >= 2 && paperIds.length > 0,
+    initialData: () => getAnswer(q, paperIds),
     staleTime: Infinity,
     retry: retryUnlessClientError,
   })

@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import { AppLayout } from './layout/AppLayout'
 import AboutPage from './pages/AboutPage'
 import AnalyticsPage from './pages/AnalyticsPage'
+import HistoryPage from './pages/HistoryPage'
 import InsightsPage from './pages/InsightsPage'
 import LandingPage from './pages/LandingPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
       { path: 'search', element: <SearchPage /> },
       { path: 'results', element: <ResultsPage /> },
       { path: 'papers/:id', element: <PaperPage /> },
+      { path: 'history', element: <HistoryPage /> },
       { path: 'insights', element: <InsightsPage /> },
       { path: 'analytics', element: <AnalyticsPage /> },
       { path: 'about', element: <AboutPage /> },

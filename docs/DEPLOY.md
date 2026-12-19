@@ -4,6 +4,8 @@ The backend runs on **Render** (free web service) and the frontend on **Vercel**
 
 Deploy the backend first, because the frontend needs its URL.
 
+The live deployment is https://quillverge-ai.vercel.app (frontend) and https://quillverge-api.onrender.com (backend).
+
 ## 1. Backend on Render
 
 1. In the Render dashboard, choose **New > Blueprint** and connect `Ibrahim278/QuillVerge-AI-Applied-Research-Intelligence`.
@@ -38,5 +40,5 @@ Deploy the backend first, because the frontend needs its URL.
 
 - **Sleep:** Render's free service sleeps after 15 minutes without traffic. The first request after that takes up to a minute. Open the site a few minutes before a demo, and run each demo question once so the answers are cached.
 - **Memory:** the embedding model runs in about 370 MB, within the 512 MB limit. `MALLOC_ARENA_MAX=2` in `render.yaml` keeps it there. If Render reports out-of-memory restarts, set `SEMANTIC_RERANK=false`; search still works, ranked by sources only.
-- **Data:** the SQLite file lives on Render's temporary disk. Reader reviews and the cache reset on every deploy or restart.
+- **Data:** the SQLite file lives on Render's temporary disk. Reader reviews and the cache reset on every deploy or restart. Search history is stored in each visitor's browser, not on the server, so it is not affected.
 - **First search after a deploy** also downloads the 90 MB embedding model; the server starts loading it in the background as soon as it boots.

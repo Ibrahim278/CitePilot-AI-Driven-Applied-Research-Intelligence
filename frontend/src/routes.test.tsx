@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { saveSearch } from './api/history'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from './routes'
 import type { AIReview, Answer, PaperSummary, ReviewSummary, SearchResponse, SearchResult } from './types'
@@ -282,4 +283,51 @@ test('paper page shows not found', async () => {
 test('unknown routes show not found', () => {
   renderAt('/nope')
   expect(screen.getByText('Page not found')).toBeInTheDocument()
+})
+
+const searchAndAnswer = (url: string) =>
+  url.includes('/search') ? json(response) : url.includes('/answer') ? json(answer) : Promise.reject(new Error('offline'))
+
+test('a past search reopens from history without calling the backend', async () => {
+  const first = renderAt('/results?q=bridge%20sensors&disciplines=civil', searchAndAnswer)
+  await screen.findByRole('region', { name: /Civil/ })
+  expect(await screen.findByText(/track/)).toBeInTheDocument() // the AI answer arrived and was saved
+  expect(first.fetchMock.mock.calls.some((c) => String(c[0]).includes('/answer'))).toBe(true)
+  cleanup()
+
+  // A new visit: the history page lists it, and opening it uses the saved copy.
+  const { fetchMock } = renderAt('/history')
+  const list = screen.getByRole('list', { name: 'Search history' })
+  expect(within(list).getByText(/Civil · 1 paper/)).toBeInTheDocument()
+  fireEvent.click(within(list).getByRole('link', { name: 'bridge sensors' }))
+  expect(await screen.findByRole('heading', { name: 'bridge sensors' })).toBeInTheDocument()
+  expect(screen.getAllByText('Fibre optic sensors for bridge monitoring').length).toBeGreaterThan(0)
+  const panel = screen.getByRole('region', { name: 'AI answer' })
+  expect(within(panel).getByText('strain')).toBeInTheDocument()
+  expect(screen.getByText(/Saved to your/)).toBeInTheDocument()
+  const called = () => fetchMock.mock.calls.map((c) => String(c[0]))
+  expect(called().filter((u) => u.includes('/search') || u.includes('/answer'))).toEqual([])
+
+  // "Search again" asks the backend for fresh results.
+  fetchMock.mockImplementation((input: RequestInfo | URL) => searchAndAnswer(String(input)))
+  fireEvent.click(screen.getByRole('button', { name: 'Search again for fresh results' }))
+  await vi.waitFor(() => expect(called().some((u) => u.includes('/search'))).toBe(true))
+})
+
+test('history entries can be removed one by one or all at once', async () => {
+  const p = { q: 'bridge sensors', limit: 60 }
+  saveSearch(p, response)
+  saveSearch({ ...p, q: 'prosthetic grip', disciplines: ['health_care'] }, response)
+  renderAt('/search')
+  const recent = screen.getByRole('list', { name: 'Search history' })
+  expect(within(recent).getAllByRole('link').map((a) => a.textContent)).toEqual(['prosthetic grip', 'bridge sensors'])
+  fireEvent.click(within(recent).getByRole('button', { name: 'Remove "prosthetic grip" from history' }))
+  expect(within(recent).queryByText('prosthetic grip')).not.toBeInTheDocument()
+  cleanup()
+
+  renderAt('/history')
+  fireEvent.click(screen.getByRole('button', { name: 'Clear history' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Yes, clear' }))
+  expect(screen.getByText(/No searches yet/)).toBeInTheDocument()
+  expect(localStorage.getItem('quillverge.history.v1')).toContain('"entries":[]')
 })
