@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import get_settings
-from app.agent import answer, expand, summarize
+from app.agent import answer, compare, expand, summarize
 from app.insights import discover, terms
 from app.db.store import get_store
 from app.llm.client import get_llm
@@ -31,7 +31,7 @@ def _reset() -> None:
     get_llm.cache_clear()
     get_embedder.cache_clear()
     get_store.cache_clear()
-    for module in (answer, discover, terms, expand, summarize, rerank, ai_review, public, lookup, aggregate):
+    for module in (answer, compare, discover, terms, expand, summarize, rerank, ai_review, public, lookup, aggregate):
         module.clear_cache()
 
 

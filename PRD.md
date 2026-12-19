@@ -109,7 +109,7 @@ Research, however, is split up by discipline. Each field has its own journals, d
 | F18 | **Public peer reviews** | Add public peer reviews to the human reviews where a source offers them (for example OpenReview for conference papers). | Could |
 | F19 | **Topic analytics dashboard** | For a search, show publications per year by discipline, top-cited papers, citation growth, top authors and venues, and open-access share. Built: computed in the browser from the search results. | Should |
 | F20 | **Citation network map** | Interactive graph of papers (sized by citations, coloured by discipline) and their citation links; click a node to open the paper. | Could |
-| F21 | **Paper comparison** | Compare two to four papers side by side: metrics table, overlaid citation trends and an AI-written summary of differences. | Could |
+| F21 | **Paper comparison** | Compare two to four papers side by side: metrics table, overlaid citation trends and an AI-written summary of differences. Built. | Could |
 | F22 | **Chart export** | Download any chart as a PNG image. Built for the Analytics charts. | Could |
 
 ### Organise

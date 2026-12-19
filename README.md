@@ -80,7 +80,7 @@ QuillVerge is an AI-powered, **multi-page research web app** that works across *
 | **Insights** | Cross-field connections, transferable methods and research gaps for a search, written by AI from the top papers of each field. Every insight cites the papers it comes from. Also lists papers already tagged with more than one field. |
 | **Analytics dashboard** | For a search: papers per year by field, citation growth (OpenAlex), field mix, top authors and venues, open-access share and the most-cited papers with their source. Each chart downloads as a PNG. |
 | **Citation network** | Interactive map of papers (sized by citations, coloured by discipline) and the links between them. |
-| **Compare** | Two to four papers side by side: metrics table, overlaid citation trends and AI-written differences. |
+| **Compare** | Two to four papers from your Library side by side: metrics table with sources, overlaid citation trends and a cited AI summary of the differences. |
 | **Research assistant** | Chat that answers questions using only the papers in your results or library, with inline citations. |
 | **Library** | Saved collections with personal notes, kept in this browser, and citation export for a whole collection. |
 | **About** | How QuillVerge works, each data source, how each metric is calculated, how AI content is labelled and where your data goes. |
@@ -145,6 +145,7 @@ Citation metrics already come back with every paper from `/search` and `/papers/
 | `GET /papers/{id}/public-reviews` | **Built.** Reviews by others that are already published, with links: journal peer reviews, decision letters and author responses registered in Crossref, and preprint evaluations found through Europe PMC (Sciety). Most papers have none. |
 | `GET /papers/{id}/ai-review` | **Built.** AI review from the abstract: strengths, weaknesses, limitations and an evidence rating (strong, moderate, weak, unclear). Labelled AI-generated and never mixed with human reviews. |
 | `GET /papers/{id}/terms` | **Built.** Explain the paper's key terms (or one `term`) for a reader from another field (`to`). Terms must appear in the paper. Labelled AI-generated. |
+| `POST /compare` | **Built.** AI summary of how 2 to 4 papers differ, from their abstracts, with [n] citations. Must cite at least two of them. |
 | `POST /insights` | **Built.** Cross-field connections, transferable methods and research gaps from the papers whose ids you pass (2 to 12). Every item cites at least one of them; items that cite nothing are dropped. Labelled AI-generated. |
 | `POST /analytics` | *Not needed.* The Analytics page works out its statistics in the browser from the search results. |
 | `POST /network` | *Planned.* Nodes and links for the citation network map |
@@ -310,7 +311,7 @@ The hour-by-hour plan to the deadline is in [ROADMAP.md](ROADMAP.md).
 
 - [x] Analytics dashboard with PNG chart export
 - [ ] Citation network map
-- [ ] Compare page
+- [x] Compare page
 - [x] Library with collections and notes
 - [ ] Research assistant chat
 - [ ] IEEE Xplore connector

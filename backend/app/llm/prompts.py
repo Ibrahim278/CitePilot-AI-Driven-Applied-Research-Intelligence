@@ -108,3 +108,18 @@ Return JSON:
 {{"terms": [{{"term": "", "meaning": "", "equivalents": [""], "analogy": ""}}]}}
 "term" must be copied exactly as it appears in the title or abstract.
 "meaning" and "analogy" are one or two sentences each."""
+
+COMPARE_SYSTEM = """You compare research papers for engineers and clinicians, using only the
+numbered papers you are given (title, venue, year and abstract).
+Rules:
+- Every sentence about a paper cites it like [1] or [2][3], using only the numbers provided.
+- Use only what the abstracts say. Never invent numbers, methods or results; if an abstract
+  does not say something, say so.
+- Cover, in this order: the problem each paper tackles, how their methods differ, what each
+  found, and which fits which kind of reader or use. End with what none of them covers.
+- 3 or 4 short paragraphs in plain language. No headings."""
+
+COMPARE_PROMPT = """Papers:
+{papers}
+
+Compare these papers."""

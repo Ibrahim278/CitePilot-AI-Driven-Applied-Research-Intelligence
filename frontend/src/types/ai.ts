@@ -75,3 +75,10 @@ export interface TermTranslation extends AIContent {
   terms: TermExplanation[]
   based_on: string
 }
+
+/** AI summary of how 2 to 4 papers differ (F21). */
+export interface Comparison extends AIContent {
+  /** Markdown with [n] markers that match `citations`. */
+  text: string
+  citations: Citation[]
+}
